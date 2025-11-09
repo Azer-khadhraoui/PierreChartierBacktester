@@ -1,0 +1,53 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\Azer Khadhraoui\\Downloads\\Projet Issam Yessine\\Projet Issam Yessine\\Projet Issam Yessine\\PierreChartierBacktester\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{9F72609E-4D3C-4426-A5A8-01B18048C0C3}|PierreChartierBacktester\\PierreChartierBacktester.csproj|C:\\Users\\Azer Khadhraoui\\Downloads\\Projet Issam Yessine\\Projet Issam Yessine\\Projet Issam Yessine\\PierreChartierBacktester\\pierrechartierbacktester\\form1.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{9F72609E-4D3C-4426-A5A8-01B18048C0C3}|PierreChartierBacktester\\PierreChartierBacktester.csproj|solutionrelative:pierrechartierbacktester\\form1.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{9F72609E-4D3C-4426-A5A8-01B18048C0C3}|PierreChartierBacktester\\PierreChartierBacktester.csproj|c:\\users\\azer khadhraoui\\downloads\\projet issam yessine\\projet issam yessine\\projet issam yessine\\pierrechartierbacktester\\pierrechartierbacktester\\form1.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
+      "RelativeMoniker": "D:0:0:{9F72609E-4D3C-4426-A5A8-01B18048C0C3}|PierreChartierBacktester\\PierreChartierBacktester.csproj|solutionrelative:pierrechartierbacktester\\form1.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 1,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "Form1.cs [Design]",
+              "DocumentMoniker": "C:\\Users\\Azer Khadhraoui\\Downloads\\Projet Issam Yessine\\Projet Issam Yessine\\Projet Issam Yessine\\PierreChartierBacktester\\PierreChartierBacktester\\Form1.cs",
+              "RelativeDocumentMoniker": "PierreChartierBacktester\\Form1.cs",
+              "ToolTip": "C:\\Users\\Azer Khadhraoui\\Downloads\\Projet Issam Yessine\\Projet Issam Yessine\\Projet Issam Yessine\\PierreChartierBacktester\\PierreChartierBacktester\\Form1.cs [Design]",
+              "RelativeToolTip": "PierreChartierBacktester\\Form1.cs [Design]",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-11-08T14:54:51.33Z",
+              "EditorCaption": " [Design]"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "Form1.cs",
+              "DocumentMoniker": "C:\\Users\\Azer Khadhraoui\\Downloads\\Projet Issam Yessine\\Projet Issam Yessine\\Projet Issam Yessine\\PierreChartierBacktester\\PierreChartierBacktester\\Form1.cs",
+              "RelativeDocumentMoniker": "PierreChartierBacktester\\Form1.cs",
+              "ToolTip": "C:\\Users\\Azer Khadhraoui\\Downloads\\Projet Issam Yessine\\Projet Issam Yessine\\Projet Issam Yessine\\PierreChartierBacktester\\PierreChartierBacktester\\Form1.cs",
+              "RelativeToolTip": "PierreChartierBacktester\\Form1.cs",
+              "ViewState": "AgIAAK4AAAAAAAAAAAAAAK4AAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-11-08T01:51:10.046Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

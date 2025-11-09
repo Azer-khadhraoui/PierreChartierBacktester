@@ -1,0 +1,22 @@
+C:\Users\moham\OneDrive\Bureau\C#\Projet Issam Yessine\PierreChartierBacktester\PierreChartierBacktester\obj\Debug\PierreChartierBacktester.csproj.AssemblyReference.cache
+C:\Users\moham\OneDrive\Bureau\C#\Projet Issam Yessine\PierreChartierBacktester\PierreChartierBacktester\obj\Debug\PierreChartierBacktester.Properties.Resources.resources
+C:\Users\moham\OneDrive\Bureau\C#\Projet Issam Yessine\PierreChartierBacktester\PierreChartierBacktester\obj\Debug\PierreChartierBacktester.csproj.GenerateResource.cache
+C:\Users\moham\OneDrive\Bureau\C#\Projet Issam Yessine\PierreChartierBacktester\PierreChartierBacktester\obj\Debug\PierreChartierBacktester.csproj.CoreCompileInputs.cache
+C:\Users\moham\OneDrive\Bureau\C#\Projet Issam Yessine\PierreChartierBacktester\PierreChartierBacktester\bin\Debug\PierreChartierBacktester.exe.config
+C:\Users\moham\OneDrive\Bureau\C#\Projet Issam Yessine\PierreChartierBacktester\PierreChartierBacktester\bin\Debug\PierreChartierBacktester.exe
+C:\Users\moham\OneDrive\Bureau\C#\Projet Issam Yessine\PierreChartierBacktester\PierreChartierBacktester\bin\Debug\PierreChartierBacktester.pdb
+C:\Users\moham\OneDrive\Bureau\C#\Projet Issam Yessine\PierreChartierBacktester\PierreChartierBacktester\obj\Debug\PierreChartierBacktester.exe
+C:\Users\moham\OneDrive\Bureau\C#\Projet Issam Yessine\PierreChartierBacktester\PierreChartierBacktester\obj\Debug\PierreChartierBacktester.pdb
+C:\Users\moham\OneDrive\Bureau\C#\Projet Issam Yessine\PierreChartierBacktester\PierreChartierBacktester\obj\Debug\PierreChartierBacktester.exe.config
+C:\Users\moham\OneDrive\Bureau\C#\Projet Issam Yessine\PierreChartierBacktester\PierreChartierBacktester\obj\Debug\PierreChartierBacktester.Form1.resources
+C:\Users\Azer Khadhraoui\Downloads\Projet Issam Yessine\Projet Issam Yessine\Projet Issam Yessine\PierreChartierBacktester\PierreChartierBacktester\bin\Debug\PierreChartierBacktester.exe.config
+C:\Users\Azer Khadhraoui\Downloads\Projet Issam Yessine\Projet Issam Yessine\Projet Issam Yessine\PierreChartierBacktester\PierreChartierBacktester\bin\Debug\PierreChartierBacktester.exe
+C:\Users\Azer Khadhraoui\Downloads\Projet Issam Yessine\Projet Issam Yessine\Projet Issam Yessine\PierreChartierBacktester\PierreChartierBacktester\bin\Debug\PierreChartierBacktester.pdb
+C:\Users\Azer Khadhraoui\Downloads\Projet Issam Yessine\Projet Issam Yessine\Projet Issam Yessine\PierreChartierBacktester\PierreChartierBacktester\obj\Debug\PierreChartierBacktester.csproj.AssemblyReference.cache
+C:\Users\Azer Khadhraoui\Downloads\Projet Issam Yessine\Projet Issam Yessine\Projet Issam Yessine\PierreChartierBacktester\PierreChartierBacktester\obj\Debug\PierreChartierBacktester.exe.config
+C:\Users\Azer Khadhraoui\Downloads\Projet Issam Yessine\Projet Issam Yessine\Projet Issam Yessine\PierreChartierBacktester\PierreChartierBacktester\obj\Debug\PierreChartierBacktester.Form1.resources
+C:\Users\Azer Khadhraoui\Downloads\Projet Issam Yessine\Projet Issam Yessine\Projet Issam Yessine\PierreChartierBacktester\PierreChartierBacktester\obj\Debug\PierreChartierBacktester.Properties.Resources.resources
+C:\Users\Azer Khadhraoui\Downloads\Projet Issam Yessine\Projet Issam Yessine\Projet Issam Yessine\PierreChartierBacktester\PierreChartierBacktester\obj\Debug\PierreChartierBacktester.csproj.GenerateResource.cache
+C:\Users\Azer Khadhraoui\Downloads\Projet Issam Yessine\Projet Issam Yessine\Projet Issam Yessine\PierreChartierBacktester\PierreChartierBacktester\obj\Debug\PierreChartierBacktester.csproj.CoreCompileInputs.cache
+C:\Users\Azer Khadhraoui\Downloads\Projet Issam Yessine\Projet Issam Yessine\Projet Issam Yessine\PierreChartierBacktester\PierreChartierBacktester\obj\Debug\PierreChartierBacktester.exe
+C:\Users\Azer Khadhraoui\Downloads\Projet Issam Yessine\Projet Issam Yessine\Projet Issam Yessine\PierreChartierBacktester\PierreChartierBacktester\obj\Debug\PierreChartierBacktester.pdb

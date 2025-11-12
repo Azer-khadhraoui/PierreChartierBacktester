@@ -9,6 +9,19 @@ namespace PierreChartierBacktester
 {
     public partial class Form1 : Form
     {
+        // --- Menu principal ---
+        private PictureBox _menuBackground;
+    // Boutons en version texte
+    private Label _lblStart;
+    private Label _lblAbout;
+    private Label _lblQuit;
+    private Label _lblNext;
+
+        // Images du menu
+    private Image _imgMenuBackground;
+    private Image _imgNext;
+    private PictureBox _btnNext;
+
         // --- Éléments de l'interface ---
         private PictureBox pictureBoxBackground;
         private PictureBox pictureBoxPierre;
@@ -34,13 +47,274 @@ namespace PierreChartierBacktester
         {
             // --- Configuration de la fenêtre ---
             this.Text = "Pierre Chartier Backtester";
-            this.ClientSize = new Size(900, 700);
+            this.ClientSize = new Size(1000, 700);
             this.StartPosition = FormStartPosition.CenterScreen;
             this.FormBorderStyle = FormBorderStyle.FixedSingle;
             this.MaximizeBox = false;
 
-            CreerInterfaceUtilisateur();
-            DemarrerSequenceIntroduction();
+            // Démarre sur le menu principal
+            CreerMenuPrincipal();
+        }
+
+        // =====================
+        // MENU PRINCIPAL
+        // =====================
+        private void CreerMenuPrincipal()
+        {
+            // Chargement des images (attendues dans le dossier d'exécution, p.ex. bin/Debug)
+            _imgMenuBackground = ChargerImage("menubackground.png");
+            _imgNext = ChargerImage("nextbutton.png");
+
+            // Essayer aussi les variantes de casse PascalCase (au cas où)
+            if (_imgMenuBackground == null) _imgMenuBackground = ChargerImage("MenuBackground.png");
+            if (_imgNext == null) _imgNext = ChargerImage("NextButton.png");
+
+            // On n'utilise plus d'images pour Start/About/Quit: seul le fond est requis
+            bool hasBackground = _imgMenuBackground != null;
+
+            if (hasBackground)
+            {
+                _menuBackground = new PictureBox
+                {
+                    Dock = DockStyle.Fill,
+                    SizeMode = PictureBoxSizeMode.StretchImage,
+                    Image = _imgMenuBackground
+                };
+                this.Controls.Add(_menuBackground);
+                // Crée des labels de menu (texte)
+                _lblStart = CreerMenuLabel("START", 20); // plus petit
+                _lblAbout = CreerMenuLabel("ABOUT", 16);
+                _lblQuit = CreerMenuLabel("QUIT", 16f);
+
+                // Clics labels
+                _lblStart.Click += (s, e) => LancerApplication();
+                _lblAbout.Click += (s, e) => MessageBox.Show("Pierre Chartier Backtester\nBuild demo menu.", "About", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                _lblQuit.Click += (s, e) => this.Close();
+
+                // Ajout et parentage pour la transparence
+                this.Controls.Add(_lblStart);
+                this.Controls.Add(_lblAbout);
+                this.Controls.Add(_lblQuit);
+                _lblStart.Parent = _menuBackground;
+                _lblAbout.Parent = _menuBackground;
+                _lblQuit.Parent = _menuBackground;
+
+                // Effet hover couleur/typo
+                var hoverColor = Color.Gold;
+                AttacherHoverFontZoom(_lblStart, 28f, 32f, hoverColor);
+                AttacherHoverFontZoom(_lblAbout, 26f, 30f, hoverColor);
+                AttacherHoverFontZoom(_lblQuit, 26f, 30f, hoverColor);
+
+                // Bouton NEXT en texte (manuel)
+                _lblNext = CreerMenuLabel("->", 22f);
+                _lblNext.Parent = _menuBackground;
+                _lblNext.Click += (s, e) => LancerApplication();
+                AttacherHoverFontZoom(_lblNext, 22f, 26f, hoverColor);
+                this.Controls.Add(_lblNext);
+
+               
+
+                _menuBackground.SendToBack();
+                _lblStart.BringToFront();
+                _lblAbout.BringToFront();
+                _lblQuit.BringToFront();
+                if (_lblNext != null) _lblNext.BringToFront();
+
+                // Mise en page responsive (agrandit/réduit selon la taille de la fenêtre)
+                LayoutMenuButtons();
+                this.Resize -= Form_Resize_RepositionMenu; // éviter doublons si recréé
+                this.Resize += Form_Resize_RepositionMenu;
+            }
+            else
+            {
+                // Fallback simple: fond uni + boutons standards
+                this.BackColor = Color.Black;
+                var start = new Button { Text = "Start", Size = new Size(150, 40), Location = new Point((this.ClientSize.Width - 250) / 2, 460) };
+                var about = new Button { Text = "About", Size = new Size(250, 40), Location = new Point((this.ClientSize.Width - 250) / 2, 520) };
+                var quit = new Button { Text = "Quit", Size = new Size(250, 40), Location = new Point((this.ClientSize.Width - 250) / 2, 680) };
+
+                start.Click += (s, e) => LancerApplication();
+                about.Click += (s, e) => MessageBox.Show("Pierre Chartier Backtester\nBuild demo menu.", "About", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                quit.Click += (s, e) => this.Close();
+
+                this.Controls.Add(start);
+                this.Controls.Add(about);
+                this.Controls.Add(quit);
+            }
+        }
+
+        private void Form_Resize_RepositionMenu(object sender, EventArgs e)
+        {
+            LayoutMenuButtons();
+        }
+
+        private void LayoutMenuButtons()
+        {
+            // Priorité aux labels si présents
+            if (_lblStart == null) return;
+
+            int w = this.ClientSize.Width;
+            int h = this.ClientSize.Height;
+
+            // Largeur cible: plus petite (40% de la largeur), bornée plus bas
+            int targetWidth = Math.Max(220, Math.Min((int)(w * 0.40), 360));
+            // Ratio ~ 3.2:1 (comme 400x125). Hauteur réduite
+            int targetHeight = Math.Max(70, Math.Min((int)(targetWidth / 3.2), 110));
+
+            int spacing = Math.Max(14, (int)(targetHeight * 0.18));
+            int totalHeight = targetHeight * 3 + spacing * 2;
+
+            int x = (w - targetWidth) / 2;
+            // Positionner beaucoup plus bas pour descendre les boutons
+            int startY = Math.Max(40, (h - totalHeight) / 2 + 140);
+
+            if (_lblStart != null)
+            {
+                // Start plus petit et un peu plus bas
+                int startW = (int)(targetWidth * 0.85);
+                int startH = (int)(targetHeight * 0.85);
+                int xStart = x + (targetWidth - startW) / 2;
+                int startYOffset = 20;
+                _lblStart.Size = new Size(startW, startH);
+                _lblStart.Location = new Point(xStart, startY + startYOffset);
+                _lblStart.TextAlign = ContentAlignment.MiddleCenter;
+            }
+            if (_lblAbout != null)
+            {
+                _lblAbout.Size = new Size(targetWidth, targetHeight);
+                _lblAbout.Location = new Point(x, startY + targetHeight + spacing);
+                _lblAbout.TextAlign = ContentAlignment.MiddleCenter;
+            }
+            if (_lblQuit != null)
+            {
+                _lblQuit.Size = new Size(targetWidth, targetHeight);
+                _lblQuit.Location = new Point(x, startY + (targetHeight + spacing) * 2);
+                _lblQuit.TextAlign = ContentAlignment.MiddleCenter;
+            }
+
+            // Positionnement de la flèche Next en bas-droite si présente
+            if (_btnNext != null && _btnNext.Visible)
+            {
+                int nextSize = Math.Max(42, Math.Min((int)(w * 0.08), 96));
+                _btnNext.Size = new Size(nextSize, nextSize);
+                int margin = Math.Max(12, (int)(nextSize * 0.18));
+                _btnNext.Location = new Point(w - nextSize - margin, h - nextSize - margin);
+            }
+
+            // Positionnement du label NEXT (texte) si présent
+            if (_lblNext != null && _lblNext.Visible)
+            {
+                int nextW = Math.Max(90, Math.Min((int)(w * 0.18), 160));
+                int nextH = Math.Max(36, Math.Min((int)(nextW * 0.5), 70));
+                int margin = 16;
+                _lblNext.Size = new Size(nextW, nextH);
+                _lblNext.Location = new Point(w - nextW - margin, h - nextH - margin);
+                _lblNext.TextAlign = ContentAlignment.MiddleCenter;
+            }
+        }
+
+        
+
+        private Label CreerMenuLabel(string text, float fontSize)
+        {
+            return new Label
+            {
+                Text = text,
+                AutoSize = false,
+                Size = new Size(400, 125),
+                BackColor = Color.Transparent,
+                ForeColor = Color.White,
+                Font = new Font("Segoe UI", fontSize, FontStyle.Bold, GraphicsUnit.Point),
+                Cursor = Cursors.Hand,
+                TextAlign = ContentAlignment.MiddleCenter
+            };
+        }
+
+        private void AttacherHoverFontZoom(Label lbl, float baseSize, float hoverSize, Color hoverColor)
+        {
+            var baseFont = new Font(lbl.Font.FontFamily, baseSize, FontStyle.Bold, GraphicsUnit.Point);
+            var hoverFont = new Font(lbl.Font.FontFamily, hoverSize, FontStyle.Bold, GraphicsUnit.Point);
+            var baseColor = lbl.ForeColor;
+            lbl.Font = baseFont;
+
+            lbl.MouseEnter += (s, e) =>
+            {
+                lbl.ForeColor = hoverColor;
+                lbl.Font = hoverFont;
+            };
+            lbl.MouseLeave += (s, e) =>
+            {
+                lbl.ForeColor = baseColor;
+                lbl.Font = baseFont;
+            };
+        }
+
+        private Image ChargerImage(string filename)
+        {
+            try
+            {
+                var path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, filename);
+                if (File.Exists(path))
+                {
+                    // Créé une copie en mémoire pour éviter le lock de fichier
+                    using (var temp = Image.FromFile(path))
+                    {
+                        return new Bitmap(temp);
+                    }
+                }
+            }
+            catch { /* ignore */ }
+            return null;
+        }
+
+        private void CacherMenu()
+        {
+            if (_menuBackground != null) _menuBackground.Visible = false;
+            if (_btnNext != null) _btnNext.Visible = false;
+            if (_lblStart != null) _lblStart.Visible = false;
+            if (_lblAbout != null) _lblAbout.Visible = false;
+            if (_lblQuit != null) _lblQuit.Visible = false;
+            if (_lblNext != null) _lblNext.Visible = false;
+        }
+
+        private void LancerApplication()
+        {
+            CacherMenu();
+            // Au lieu de lancer l'interface principale, on affiche Welcome.png
+            AfficherWelcome();
+        }
+
+        private void AfficherWelcome()
+        {
+            try
+            {
+                var welcomePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Welcome.png");
+                if (!File.Exists(welcomePath))
+                {
+                    MessageBox.Show($"Welcome.png introuvable dans :\n{AppDomain.CurrentDomain.BaseDirectory}", 
+                        "Fichier manquant", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                // Crée un PictureBox pour afficher Welcome.png en plein écran
+                var welcomeBox = new PictureBox
+                {
+                    Dock = DockStyle.Fill,
+                    SizeMode = PictureBoxSizeMode.Zoom,
+                    Image = Image.FromFile(welcomePath),
+                    BackColor = Color.Black
+                };
+                this.Controls.Add(welcomeBox);
+                welcomeBox.BringToFront();
+
+                // Optionnel: clic pour fermer ou revenir
+                welcomeBox.Click += (s, e) => this.Close();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Erreur lors du chargement de Welcome.png :\n{ex.Message}", 
+                    "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private void CreerInterfaceUtilisateur()

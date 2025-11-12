@@ -38,6 +38,12 @@ namespace PierreChartierBacktester
         private int _currentWordIndex = 0;
         private readonly string _fullQuote = "Hi I'm Pierre Chartier X2007 Head of Vol & Hybride";
 
+        // --- Variables pour l'animation Welcome ---
+        private Timer _welcomeTextTimer;
+        private Label _welcomeLabel;
+        private int _welcomeCharIndex = 0;
+        private readonly string _welcomeText = "Welcome it's Pierre Chartier, X2007.\nHead of trading Vol & Hybrids";
+
         public Form1()
         {
             InitializeComponent();
@@ -105,11 +111,34 @@ namespace PierreChartierBacktester
                 AttacherHoverFontZoom(_lblAbout, 26f, 30f, hoverColor);
                 AttacherHoverFontZoom(_lblQuit, 26f, 30f, hoverColor);
 
-                // Bouton NEXT en texte (manuel)
-                _lblNext = CreerMenuLabel("->", 22f);
-                _lblNext.Parent = _menuBackground;
+                // Bouton NEXT stylisé avec effet brillant
+                _lblNext = new Label
+                {
+                    Text = "→",
+                    AutoSize = false,
+                    Size = new Size(80, 80),
+                    BackColor = Color.FromArgb(30, 30, 30),
+                    ForeColor = Color.Gold,
+                    Font = new Font("Segoe UI", 36f, FontStyle.Bold, GraphicsUnit.Point),
+                    TextAlign = ContentAlignment.MiddleCenter,
+                    Cursor = Cursors.Hand,
+                    Parent = _menuBackground,
+                    BorderStyle = BorderStyle.None
+                };
+                
+                // Effet brillant au survol
+                _lblNext.MouseEnter += (s, e) => {
+                    _lblNext.BackColor = Color.FromArgb(50, 50, 50);
+                    _lblNext.ForeColor = Color.Yellow;
+                    _lblNext.Font = new Font("Segoe UI", 42f, FontStyle.Bold, GraphicsUnit.Point);
+                };
+                _lblNext.MouseLeave += (s, e) => {
+                    _lblNext.BackColor = Color.FromArgb(30, 30, 30);
+                    _lblNext.ForeColor = Color.Gold;
+                    _lblNext.Font = new Font("Segoe UI", 36f, FontStyle.Bold, GraphicsUnit.Point);
+                };
+                
                 _lblNext.Click += (s, e) => LancerApplication();
-                AttacherHoverFontZoom(_lblNext, 22f, 26f, hoverColor);
                 this.Controls.Add(_lblNext);
 
                
@@ -307,6 +336,27 @@ namespace PierreChartierBacktester
                 this.Controls.Add(welcomeBox);
                 welcomeBox.BringToFront();
 
+                // Créer le label pour le texte animé en bas à gauche avec transparence complète
+                _welcomeLabel = new Label
+                {
+                    Text = "",
+                    AutoSize = true,
+                    Location = new Point(50, this.ClientSize.Height - 190),
+                    BackColor = Color.Transparent,
+                    ForeColor = Color.White,
+                    Font = new Font("Segoe UI", 18, FontStyle.Bold, GraphicsUnit.Point)
+                };
+                
+                // Important: ajouter au welcomeBox pour hériter de la transparence
+                welcomeBox.Controls.Add(_welcomeLabel);
+                _welcomeLabel.BringToFront();
+
+                // Démarrer l'animation du texte caractère par caractère
+                _welcomeCharIndex = 0;
+                _welcomeTextTimer = new Timer { Interval = 50 }; // 50ms par caractère
+                _welcomeTextTimer.Tick += WelcomeText_Tick;
+                _welcomeTextTimer.Start();
+
                 // Optionnel: clic pour fermer ou revenir
                 welcomeBox.Click += (s, e) => this.Close();
             }
@@ -314,6 +364,19 @@ namespace PierreChartierBacktester
             {
                 MessageBox.Show($"Erreur lors du chargement de Welcome.png :\n{ex.Message}", 
                     "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void WelcomeText_Tick(object sender, EventArgs e)
+        {
+            if (_welcomeCharIndex < _welcomeText.Length)
+            {
+                _welcomeLabel.Text += _welcomeText[_welcomeCharIndex];
+                _welcomeCharIndex++;
+            }
+            else
+            {
+                _welcomeTextTimer.Stop();
             }
         }
 

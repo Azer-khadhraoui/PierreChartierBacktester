@@ -42,7 +42,7 @@ namespace PierreChartierBacktester
         private Timer _welcomeTextTimer;
         private Label _welcomeLabel;
         private int _welcomeCharIndex = 0;
-        private readonly string _welcomeText = "Welcome it's Pierre Chartier, X2007.\nHead of trading Vol & Hybrids";
+        private readonly string _welcomeText = "Welcome, \n\n It's Pierre Chartier, X2007.\n\nHead of trading Vol & Hybrids !";
 
         public Form1()
         {
@@ -53,7 +53,7 @@ namespace PierreChartierBacktester
         {
             // --- Configuration de la fenêtre ---
             this.Text = "Pierre Chartier Backtester";
-            this.ClientSize = new Size(1000, 700);
+            this.ClientSize = new Size(1280, 720);
             this.StartPosition = FormStartPosition.CenterScreen;
             this.FormBorderStyle = FormBorderStyle.FixedSingle;
             this.MaximizeBox = false;
@@ -88,9 +88,9 @@ namespace PierreChartierBacktester
                 };
                 this.Controls.Add(_menuBackground);
                 // Crée des labels de menu (texte)
-                _lblStart = CreerMenuLabel("START", 20); // plus petit
-                _lblAbout = CreerMenuLabel("ABOUT", 16);
-                _lblQuit = CreerMenuLabel("QUIT", 16f);
+                _lblStart = CreerMenuLabel("Start Game", 10); // plus petit
+                _lblAbout = CreerMenuLabel("About", 5);
+                _lblQuit = CreerMenuLabel("Quit", 5);
 
                 // Clics labels
                 _lblStart.Click += (s, e) => LancerApplication();
@@ -158,9 +158,9 @@ namespace PierreChartierBacktester
             {
                 // Fallback simple: fond uni + boutons standards
                 this.BackColor = Color.Black;
-                var start = new Button { Text = "Start", Size = new Size(150, 40), Location = new Point((this.ClientSize.Width - 250) / 2, 460) };
+                var start = new Button { Text = "Start Game", Size = new Size(40, 40), Location = new Point((this.ClientSize.Width - 250) / 2, 500) };
                 var about = new Button { Text = "About", Size = new Size(250, 40), Location = new Point((this.ClientSize.Width - 250) / 2, 520) };
-                var quit = new Button { Text = "Quit", Size = new Size(250, 40), Location = new Point((this.ClientSize.Width - 250) / 2, 680) };
+                var quit = new Button { Text = "Quit", Size = new Size(250, 40), Location = new Point((this.ClientSize.Width - 250) / 2, 540) };
 
                 start.Click += (s, e) => LancerApplication();
                 about.Click += (s, e) => MessageBox.Show("Pierre Chartier Backtester\nBuild demo menu.", "About", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -188,9 +188,9 @@ namespace PierreChartierBacktester
             // Largeur cible: plus petite (40% de la largeur), bornée plus bas
             int targetWidth = Math.Max(220, Math.Min((int)(w * 0.40), 360));
             // Ratio ~ 3.2:1 (comme 400x125). Hauteur réduite
-            int targetHeight = Math.Max(70, Math.Min((int)(targetWidth / 3.2), 110));
+            int targetHeight = Math.Max(70, Math.Min((int)(targetWidth / 3.2), 50));
 
-            int spacing = Math.Max(14, (int)(targetHeight * 0.18));
+            int spacing = Math.Max(16, (int)(targetHeight * 0.18));
             int totalHeight = targetHeight * 3 + spacing * 2;
 
             int x = (w - targetWidth) / 2;
@@ -250,10 +250,10 @@ namespace PierreChartierBacktester
             {
                 Text = text,
                 AutoSize = false,
-                Size = new Size(400, 125),
+                Size = new Size(100, 125),
                 BackColor = Color.Transparent,
                 ForeColor = Color.White,
-                Font = new Font("Segoe UI", fontSize, FontStyle.Bold, GraphicsUnit.Point),
+                Font = new Font("minecraft", fontSize, FontStyle.Bold, GraphicsUnit.Point),
                 Cursor = Cursors.Hand,
                 TextAlign = ContentAlignment.MiddleCenter
             };
@@ -341,10 +341,10 @@ namespace PierreChartierBacktester
                 {
                     Text = "",
                     AutoSize = true,
-                    Location = new Point(50, this.ClientSize.Height - 190),
+                    Location = new Point(150, this.ClientSize.Height - 165),
                     BackColor = Color.Transparent,
                     ForeColor = Color.White,
-                    Font = new Font("Segoe UI", 18, FontStyle.Bold, GraphicsUnit.Point)
+                    Font = new Font("minecraft", 18, FontStyle.Bold, GraphicsUnit.Point)
                 };
                 
                 // Important: ajouter au welcomeBox pour hériter de la transparence

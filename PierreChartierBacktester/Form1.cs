@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Linq;
 using System.Media;
 using System.Windows.Forms;
@@ -43,6 +44,15 @@ namespace PierreChartierBacktester
         private Label _welcomeLabel;
         private int _welcomeCharIndex = 0;
         private readonly string _welcomeText = "Welcome, \n\n It's Pierre Chartier, X2007.\n\nHead of trading Vol & Hybrids !";
+
+        // --- Variables pour l'animation Strategy ---
+        private Timer _strategyTextTimer;
+        private Label _strategyLabel;
+        private int _strategyCharIndex = 0;
+        private readonly string _strategyText = "Lay out your strategy.\n\nEvery second counts.";
+        private Label _lblBackFromWelcome;
+        private Label _lblBackFromStrategy;
+        private Label _btnNextArrow;
 
         public Form1()
         {
@@ -306,6 +316,15 @@ namespace PierreChartierBacktester
             if (_lblNext != null) _lblNext.Visible = false;
         }
 
+        private void AfficherMenu()
+        {
+            if (_menuBackground != null) _menuBackground.Visible = true;
+            if (_lblStart != null) _lblStart.Visible = true;
+            if (_lblAbout != null) _lblAbout.Visible = true;
+            if (_lblQuit != null) _lblQuit.Visible = true;
+            if (_lblNext != null) _lblNext.Visible = true;
+        }
+
         private void LancerApplication()
         {
             CacherMenu();
@@ -351,6 +370,78 @@ namespace PierreChartierBacktester
                 welcomeBox.Controls.Add(_welcomeLabel);
                 _welcomeLabel.BringToFront();
 
+                // Créer un bouton "Back" en bas à gauche
+                _lblBackFromWelcome = new Label
+                {
+                    Text = "Back",
+                    AutoSize = false,
+                    Size = new Size(100, 40),
+                    Location = new Point(70, this.ClientSize.Height - 50),
+                    BackColor = Color.Transparent,
+                    ForeColor = Color.White,
+                    Font = new Font("minecraft", 14, FontStyle.Bold),
+                    TextAlign = ContentAlignment.MiddleCenter,
+                    Cursor = Cursors.Hand
+                };
+
+                _lblBackFromWelcome.MouseEnter += (s, e) =>
+                {
+                    _lblBackFromWelcome.ForeColor = Color.Gold;
+                    _lblBackFromWelcome.Font = new Font("minecraft", 16, FontStyle.Bold);
+                };
+
+                _lblBackFromWelcome.MouseLeave += (s, e) =>
+                {
+                    if (_lblBackFromWelcome != null)
+                    {
+                        _lblBackFromWelcome.ForeColor = Color.White;
+                        _lblBackFromWelcome.Font = new Font("minecraft", 14, FontStyle.Bold);
+                    }
+                };
+
+                _lblBackFromWelcome.Click += (s, e) =>
+                {
+                    // Retour au menu
+                    _welcomeTextTimer?.Stop();
+                    welcomeBox.Visible = false;
+                    _welcomeLabel = null;
+                    _lblBackFromWelcome = null;
+                    AfficherMenu();
+                };
+
+                welcomeBox.Controls.Add(_lblBackFromWelcome);
+                _lblBackFromWelcome.BringToFront();
+
+                // Créer le bouton flèche pour aller à Strategy
+                _btnNextArrow = new Label
+                {
+                    Text = "→",
+                    AutoSize = false,
+                    Size = new Size(80, 80),
+                    BackColor = Color.FromArgb(30, 30, 30),
+                    ForeColor = Color.Gold,
+                    Font = new Font("Segoe UI", 36f, FontStyle.Bold, GraphicsUnit.Point),
+                    TextAlign = ContentAlignment.MiddleCenter,
+                    Cursor = Cursors.Hand,
+                    Location = new Point(this.ClientSize.Width - 100, this.ClientSize.Height - 100)
+                };
+                
+                // Effet brillant au survol
+                _btnNextArrow.MouseEnter += (s, e) => {
+                    _btnNextArrow.BackColor = Color.FromArgb(50, 50, 50);
+                    _btnNextArrow.ForeColor = Color.Yellow;
+                    _btnNextArrow.Font = new Font("minecraft", 42f, FontStyle.Bold, GraphicsUnit.Point);
+                };
+                _btnNextArrow.MouseLeave += (s, e) => {
+                    _btnNextArrow.BackColor = Color.FromArgb(30, 30, 30);
+                    _btnNextArrow.ForeColor = Color.Gold;
+                    _btnNextArrow.Font = new Font("minecraft", 36f, FontStyle.Bold, GraphicsUnit.Point);
+                };
+                
+                _btnNextArrow.Click += (s, e) => AfficherStrategy();
+                welcomeBox.Controls.Add(_btnNextArrow);
+                _btnNextArrow.BringToFront();
+
                 // Démarrer l'animation du texte caractère par caractère
                 _welcomeCharIndex = 0;
                 _welcomeTextTimer = new Timer { Interval = 50 }; // 50ms par caractère
@@ -369,6 +460,12 @@ namespace PierreChartierBacktester
 
         private void WelcomeText_Tick(object sender, EventArgs e)
         {
+            if (_welcomeLabel == null)
+            {
+                _welcomeTextTimer?.Stop();
+                return;
+            }
+
             if (_welcomeCharIndex < _welcomeText.Length)
             {
                 _welcomeLabel.Text += _welcomeText[_welcomeCharIndex];
@@ -377,6 +474,165 @@ namespace PierreChartierBacktester
             else
             {
                 _welcomeTextTimer.Stop();
+            }
+        }
+
+        private void AfficherStrategy()
+        {
+            try
+            {
+                var strategyPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Strategy.png");
+                if (!File.Exists(strategyPath))
+                {
+                    MessageBox.Show($"Strategy.png introuvable dans :\n{AppDomain.CurrentDomain.BaseDirectory}", 
+                        "Fichier manquant", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                // Masquer les contrôles de la page Welcome
+                foreach (Control ctrl in this.Controls.OfType<PictureBox>().ToList())
+                {
+                    ctrl.Visible = false;
+                }
+
+                // Crée un PictureBox pour afficher Strategy.png en plein écran
+                var strategyBox = new PictureBox
+                {
+                    Dock = DockStyle.Fill,
+                    SizeMode = PictureBoxSizeMode.Zoom,
+                    Image = Image.FromFile(strategyPath),
+                    BackColor = Color.Black
+                };
+                this.Controls.Add(strategyBox);
+                strategyBox.BringToFront();
+
+                // Créer le label pour le texte animé à la même position que Welcome
+                _strategyLabel = new Label
+                {
+                    Text = "",
+                    AutoSize = true,
+                    Location = new Point(150, this.ClientSize.Height - 165),
+                    BackColor = Color.Transparent,
+                    ForeColor = Color.White,
+                    Font = new Font("minecraft", 18, FontStyle.Bold, GraphicsUnit.Point)
+                };
+                
+                strategyBox.Controls.Add(_strategyLabel);
+                _strategyLabel.BringToFront();
+
+                // Créer un bouton "Back" en bas à gauche
+                _lblBackFromStrategy = new Label
+                {
+                    Text = "Back",
+                    AutoSize = false,
+                    Size = new Size(100, 40),
+                    Location = new Point(70, this.ClientSize.Height - 50),
+                    BackColor = Color.Transparent,
+                    ForeColor = Color.White,
+                    Font = new Font("minecraft", 14, FontStyle.Bold),
+                    TextAlign = ContentAlignment.MiddleCenter,
+                    Cursor = Cursors.Hand
+                };
+
+                _lblBackFromStrategy.MouseEnter += (s, e) =>
+                {
+                    _lblBackFromStrategy.ForeColor = Color.Gold;
+                    _lblBackFromStrategy.Font = new Font("minecraft", 16, FontStyle.Bold);
+                };
+
+                _lblBackFromStrategy.MouseLeave += (s, e) =>
+                {
+                    if (_lblBackFromStrategy != null)
+                    {
+                        _lblBackFromStrategy.ForeColor = Color.White;
+                        _lblBackFromStrategy.Font = new Font("minecraft", 14, FontStyle.Bold);
+                    }
+                };
+
+                _lblBackFromStrategy.Click += (s, e) =>
+                {
+                    // Retour à la page Welcome
+                    _strategyTextTimer?.Stop();
+                    strategyBox.Visible = false;
+                    _strategyLabel = null;
+                    _lblBackFromStrategy = null;
+                    AfficherWelcome();
+                };
+
+                strategyBox.Controls.Add(_lblBackFromStrategy);
+                _lblBackFromStrategy.BringToFront();
+
+                // Créer les deux boutons de choix avec coins arrondis
+                int buttonWidth = 750;
+                int buttonHeight = 60;
+                int leftMargin = 120;
+                int centerY = this.ClientSize.Height / 2;
+                int spacing = 20;
+                int cornerRadius = 34;
+
+                var btnPairsTrading = CreateRoundedLabel("Pairs Trading", buttonWidth, buttonHeight, 
+                    new Point(leftMargin, centerY - buttonHeight - spacing/2), cornerRadius);
+
+                var btnMovingAverage = CreateRoundedLabel("Moving Average", buttonWidth, buttonHeight, 
+                    new Point(leftMargin, centerY + spacing/2), cornerRadius);
+
+                // Effets hover - fond blanc et texte noir
+                btnPairsTrading.MouseEnter += (s, e) => {
+                    btnPairsTrading.BackColor = Color.White;
+                    btnPairsTrading.ForeColor = Color.Black;
+                };
+                btnPairsTrading.MouseLeave += (s, e) => {
+                    btnPairsTrading.BackColor = Color.Transparent;
+                    btnPairsTrading.ForeColor = Color.White;
+                };
+
+                btnMovingAverage.MouseEnter += (s, e) => {
+                    btnMovingAverage.BackColor = Color.White;
+                    btnMovingAverage.ForeColor = Color.Black;
+                };
+                btnMovingAverage.MouseLeave += (s, e) => {
+                    btnMovingAverage.BackColor = Color.Transparent;
+                    btnMovingAverage.ForeColor = Color.White;
+                };
+
+                // Clics - à implémenter selon vos besoins
+                btnPairsTrading.Click += (s, e) => MessageBox.Show("Pairs Trading sélectionné!");
+                btnMovingAverage.Click += (s, e) => MessageBox.Show("Moving Average sélectionné!");
+
+                strategyBox.Controls.Add(btnPairsTrading);
+                strategyBox.Controls.Add(btnMovingAverage);
+                btnPairsTrading.BringToFront();
+                btnMovingAverage.BringToFront();
+
+                // Démarrer l'animation du texte
+                _strategyCharIndex = 0;
+                _strategyTextTimer = new Timer { Interval = 50 };
+                _strategyTextTimer.Tick += StrategyText_Tick;
+                _strategyTextTimer.Start();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Erreur lors du chargement de Strategy.png :\n{ex.Message}", 
+                    "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void StrategyText_Tick(object sender, EventArgs e)
+        {
+            if (_strategyLabel == null)
+            {
+                _strategyTextTimer?.Stop();
+                return;
+            }
+
+            if (_strategyCharIndex < _strategyText.Length)
+            {
+                _strategyLabel.Text += _strategyText[_strategyCharIndex];
+                _strategyCharIndex++;
+            }
+            else
+            {
+                _strategyTextTimer.Stop();
             }
         }
 
@@ -507,6 +763,35 @@ namespace PierreChartierBacktester
                 // L'animation est terminée, on arrête le timer
                 _textAnimationTimer.Stop();
             }
+        }
+
+        // Helper pour créer un Label avec coins arrondis
+        private Label CreateRoundedLabel(string text, int width, int height, Point location, int radius)
+        {
+            var label = new Label
+            {
+                Text = text,
+                AutoSize = false,
+                Size = new Size(width, height),
+                Location = location,
+                BackColor = Color.Transparent,
+                ForeColor = Color.White,
+                Font = new Font("minecraft", 14, FontStyle.Bold, GraphicsUnit.Point),
+                TextAlign = ContentAlignment.MiddleCenter,
+                Cursor = Cursors.Hand
+            };
+
+            // Créer la région arrondie
+            GraphicsPath path = new GraphicsPath();
+            path.StartFigure();
+            path.AddArc(0, 0, radius, radius, 180, 90);
+            path.AddArc(width - radius, 0, radius, radius, 270, 90);
+            path.AddArc(width - radius, height - radius, radius, radius, 0, 90);
+            path.AddArc(0, height - radius, radius, radius, 90, 90);
+            path.CloseFigure();
+            label.Region = new Region(path);
+
+            return label;
         }
     }
 }

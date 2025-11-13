@@ -54,6 +54,13 @@ namespace PierreChartierBacktester
         private Label _lblBackFromStrategy;
         private Label _btnNextArrow;
 
+        // --- Variables pour l'animation Market ---
+        private Timer _marketTextTimer;
+        private Label _marketLabel;
+        private int _marketCharIndex = 0;
+        private readonly string _marketText = "Which market will you be\n\ntrading in?";
+        private Label _lblBackFromMarket;
+
         public Form1()
         {
             InitializeComponent();
@@ -595,9 +602,9 @@ namespace PierreChartierBacktester
                     btnMovingAverage.ForeColor = Color.White;
                 };
 
-                // Clics - à implémenter selon vos besoins
-                btnPairsTrading.Click += (s, e) => MessageBox.Show("Pairs Trading sélectionné!");
-                btnMovingAverage.Click += (s, e) => MessageBox.Show("Moving Average sélectionné!");
+                // Clics - diriger vers la page Market
+                btnPairsTrading.Click += (s, e) => AfficherMarket();
+                btnMovingAverage.Click += (s, e) => AfficherMarket();
 
                 strategyBox.Controls.Add(btnPairsTrading);
                 strategyBox.Controls.Add(btnMovingAverage);
@@ -613,6 +620,161 @@ namespace PierreChartierBacktester
             catch (Exception ex)
             {
                 MessageBox.Show($"Erreur lors du chargement de Strategy.png :\n{ex.Message}", 
+                    "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void AfficherMarket()
+        {
+            try
+            {
+                var marketPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Market.png");
+                if (!File.Exists(marketPath))
+                {
+                    MessageBox.Show($"Market.png introuvable dans :\n{AppDomain.CurrentDomain.BaseDirectory}", 
+                        "Fichier manquant", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                // Masquer les contrôles de la page Strategy
+                foreach (Control ctrl in this.Controls.OfType<PictureBox>().ToList())
+                {
+                    ctrl.Visible = false;
+                }
+
+                // Crée un PictureBox pour afficher Market.png en plein écran
+                var marketBox = new PictureBox
+                {
+                    Dock = DockStyle.Fill,
+                    SizeMode = PictureBoxSizeMode.Zoom,
+                    Image = Image.FromFile(marketPath),
+                    BackColor = Color.Black
+                };
+                this.Controls.Add(marketBox);
+                marketBox.BringToFront();
+
+                // Créer le label pour le texte animé
+                _marketLabel = new Label
+                {
+                    Text = "",
+                    AutoSize = true,
+                    Location = new Point(150, this.ClientSize.Height - 165),
+                    BackColor = Color.Transparent,
+                    ForeColor = Color.White,
+                    Font = new Font("minecraft", 18, FontStyle.Bold, GraphicsUnit.Point)
+                };
+                
+                marketBox.Controls.Add(_marketLabel);
+                _marketLabel.BringToFront();
+
+                // Créer un bouton "Back" en bas à gauche
+                _lblBackFromMarket = new Label
+                {
+                    Text = "Back",
+                    AutoSize = false,
+                    Size = new Size(100, 40),
+                    Location = new Point(70, this.ClientSize.Height - 50),
+                    BackColor = Color.Transparent,
+                    ForeColor = Color.White,
+                    Font = new Font("minecraft", 14, FontStyle.Bold),
+                    TextAlign = ContentAlignment.MiddleCenter,
+                    Cursor = Cursors.Hand
+                };
+
+                _lblBackFromMarket.MouseEnter += (s, e) =>
+                {
+                    _lblBackFromMarket.ForeColor = Color.Gold;
+                    _lblBackFromMarket.Font = new Font("minecraft", 16, FontStyle.Bold);
+                };
+
+                _lblBackFromMarket.MouseLeave += (s, e) =>
+                {
+                    if (_lblBackFromMarket != null)
+                    {
+                        _lblBackFromMarket.ForeColor = Color.White;
+                        _lblBackFromMarket.Font = new Font("minecraft", 14, FontStyle.Bold);
+                    }
+                };
+
+                _lblBackFromMarket.Click += (s, e) =>
+                {
+                    // Retour à la page Strategy
+                    _marketTextTimer?.Stop();
+                    marketBox.Visible = false;
+                    _marketLabel = null;
+                    _lblBackFromMarket = null;
+                    AfficherStrategy();
+                };
+
+                marketBox.Controls.Add(_lblBackFromMarket);
+                _lblBackFromMarket.BringToFront();
+
+                // Créer les trois boutons de choix avec coins arrondis
+                int buttonWidth = 750;
+                int buttonHeight = 60;
+                int leftMargin = 120;
+                int centerY = this.ClientSize.Height / 2;
+                int spacing = 20;
+                int cornerRadius = 34;
+
+                var btnETF = CreateRoundedLabel("ETF", buttonWidth, buttonHeight, 
+                    new Point(leftMargin, centerY - buttonHeight - spacing), cornerRadius);
+
+                var btnIndex = CreateRoundedLabel("INDEX", buttonWidth, buttonHeight, 
+                    new Point(leftMargin, centerY), cornerRadius);
+
+                var btnStocks = CreateRoundedLabel("STOCKS", buttonWidth, buttonHeight, 
+                    new Point(leftMargin, centerY + buttonHeight + spacing), cornerRadius);
+
+                // Effets hover - fond blanc et texte noir
+                btnETF.MouseEnter += (s, e) => {
+                    btnETF.BackColor = Color.White;
+                    btnETF.ForeColor = Color.Black;
+                };
+                btnETF.MouseLeave += (s, e) => {
+                    btnETF.BackColor = Color.Transparent;
+                    btnETF.ForeColor = Color.White;
+                };
+
+                btnIndex.MouseEnter += (s, e) => {
+                    btnIndex.BackColor = Color.White;
+                    btnIndex.ForeColor = Color.Black;
+                };
+                btnIndex.MouseLeave += (s, e) => {
+                    btnIndex.BackColor = Color.Transparent;
+                    btnIndex.ForeColor = Color.White;
+                };
+
+                btnStocks.MouseEnter += (s, e) => {
+                    btnStocks.BackColor = Color.White;
+                    btnStocks.ForeColor = Color.Black;
+                };
+                btnStocks.MouseLeave += (s, e) => {
+                    btnStocks.BackColor = Color.Transparent;
+                    btnStocks.ForeColor = Color.White;
+                };
+
+                // Clics - à implémenter selon vos besoins
+                btnETF.Click += (s, e) => MessageBox.Show("ETF sélectionné!");
+                btnIndex.Click += (s, e) => MessageBox.Show("INDEX sélectionné!");
+                btnStocks.Click += (s, e) => MessageBox.Show("STOCKS sélectionné!");
+
+                marketBox.Controls.Add(btnETF);
+                marketBox.Controls.Add(btnIndex);
+                marketBox.Controls.Add(btnStocks);
+                btnETF.BringToFront();
+                btnIndex.BringToFront();
+                btnStocks.BringToFront();
+
+                // Démarrer l'animation du texte
+                _marketCharIndex = 0;
+                _marketTextTimer = new Timer { Interval = 50 };
+                _marketTextTimer.Tick += MarketText_Tick;
+                _marketTextTimer.Start();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Erreur lors du chargement de Market.png :\n{ex.Message}", 
                     "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
@@ -633,6 +795,25 @@ namespace PierreChartierBacktester
             else
             {
                 _strategyTextTimer.Stop();
+            }
+        }
+
+        private void MarketText_Tick(object sender, EventArgs e)
+        {
+            if (_marketLabel == null)
+            {
+                _marketTextTimer?.Stop();
+                return;
+            }
+
+            if (_marketCharIndex < _marketText.Length)
+            {
+                _marketLabel.Text += _marketText[_marketCharIndex];
+                _marketCharIndex++;
+            }
+            else
+            {
+                _marketTextTimer.Stop();
             }
         }
 

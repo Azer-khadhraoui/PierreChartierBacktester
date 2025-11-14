@@ -1,4 +1,4 @@
-# Pierre Chartier Backtester
+<img width="450" height="101" alt="image" src="https://github.com/user-attachments/assets/2be0c15e-e8d2-42f0-80e1-63f771d33a93" /># Pierre Chartier Backtester
 
 ![.NET Framework](https://img.shields.io/badge/.NET%20Framework-4.8-blue)
 ![C#](https://img.shields.io/badge/C%23-7.3-purple)
@@ -169,7 +169,7 @@ public class MyCustomStrategy : Strategy
 ## 📝 Configuration
 
 ### Window Settings
-- **Default Size**: 1000x700 pixels
+- **Default Size**: 1280x720 pixels
 - **Position**: Center screen
 - **Border**: Fixed (non-resizable)
 
@@ -196,6 +196,7 @@ This project is private. All rights reserved.
 **Pierre Chartier**
 - Title: X2007, Head of Trading Vol & Hybrids
 - GitHub: [@Azer-khadhraoui](https://github.com/Azer-khadhraoui)
+          [@ManaiFares](https://github.com/ManaiFares)
 
 ## 🙏 Acknowledgments
 

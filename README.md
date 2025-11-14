@@ -11,7 +11,7 @@ A sophisticated backtesting and trading strategy analysis tool built with C# Win
 ### Interactive Menu System
 - **Stylish Menu Interface**: Modern menu with custom background and animated button interactions
 - **Hover Effects**: Gold-highlighted buttons with smooth font zoom effects
-- **Responsive Design**: Adaptive layout that scales with window size (1000x700)
+- **Responsive Design**: Adaptive layout that scales with window size (1270x720)
 
 ### Welcome Screen
 - **Animated Introduction**: Character-by-character text animation
@@ -196,7 +196,7 @@ This project is private. All rights reserved.
 **Pierre Chartier**
 - Title: X2007, Head of Trading Vol & Hybrids
 - GitHub: [@Azer-khadhraoui](https://github.com/Azer-khadhraoui)
-          [@ManaiFares](https://github.com/ManaiFares)
+- GitHub: [@ManaiFares](https://github.com/ManaiFares)
 
 ## 🙏 Acknowledgments
 

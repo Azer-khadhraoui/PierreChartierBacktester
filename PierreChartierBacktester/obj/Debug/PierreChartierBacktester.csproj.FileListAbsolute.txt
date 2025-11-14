@@ -30,4 +30,4 @@ c:\Users\Azer Khadhraoui\Desktop\Github Repos\PierreChartierBacktester\PierreCha
 c:\Users\Azer Khadhraoui\Desktop\Github Repos\PierreChartierBacktester\PierreChartierBacktester\obj\Debug\PierreChartierBacktester.csproj.CoreCompileInputs.cache
 c:\Users\Azer Khadhraoui\Desktop\Github Repos\PierreChartierBacktester\PierreChartierBacktester\obj\Debug\PierreChartierBacktester.exe
 c:\Users\Azer Khadhraoui\Desktop\Github Repos\PierreChartierBacktester\PierreChartierBacktester\obj\Debug\PierreChartierBacktester.pdb
-c:\Users\Azer Khadhraoui\Desktop\Github Repos\PierreChartierBacktester\PierreChartierBacktester\obj\Debug\PierreChartierBacktester.exe.config
+C:\Users\Azer Khadhraoui\Desktop\Github Repos\PierreChartierBacktester\PierreChartierBacktester\obj\Debug\PierreChartierBacktester.exe.config

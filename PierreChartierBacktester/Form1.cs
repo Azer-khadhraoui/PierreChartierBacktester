@@ -5,6 +5,8 @@ using System.Linq;
 using System.Media;
 using System.Windows.Forms;
 using System.IO;
+using System.Data;
+using System.Data.OleDb;
 
 namespace PierreChartierBacktester
 {
@@ -60,6 +62,14 @@ namespace PierreChartierBacktester
         private int _marketCharIndex = 0;
         private readonly string _marketText = "Which market will you be\n\ntrading in?";
         private Label _lblBackFromMarket;
+
+        // --- Variables pour la page Commodities ---
+        private Label _lblBackFromCommodities;
+        private FlowLayoutPanel _commoditiesPanel;
+        private Timer _commoditiesTextTimer;
+        private Label _commoditiesLabel;
+        private int _commoditiesCharIndex = 0;
+        private readonly string _commoditiesText = "Choose one commodity\n\nto trade.";
 
         public Form1()
         {
@@ -717,7 +727,7 @@ namespace PierreChartierBacktester
                 int spacing = 20;
                 int cornerRadius = 34;
 
-                var btnETF = CreateRoundedLabel("ETF", buttonWidth, buttonHeight, 
+                var btnETF = CreateRoundedLabel("COMMODITIES", buttonWidth, buttonHeight, 
                     new Point(leftMargin, centerY - buttonHeight - spacing), cornerRadius);
 
                 var btnIndex = CreateRoundedLabel("INDEX", buttonWidth, buttonHeight, 
@@ -754,8 +764,8 @@ namespace PierreChartierBacktester
                     btnStocks.ForeColor = Color.White;
                 };
 
-                // Clics - à implémenter selon vos besoins
-                btnETF.Click += (s, e) => MessageBox.Show("ETF sélectionné!");
+                // Clics - navigation vers les pages respectives
+                btnETF.Click += (s, e) => AfficherCommodities();
                 btnIndex.Click += (s, e) => MessageBox.Show("INDEX sélectionné!");
                 btnStocks.Click += (s, e) => MessageBox.Show("STOCKS sélectionné!");
 
@@ -814,6 +824,25 @@ namespace PierreChartierBacktester
             else
             {
                 _marketTextTimer.Stop();
+            }
+        }
+
+        private void CommoditiesText_Tick(object sender, EventArgs e)
+        {
+            if (_commoditiesLabel == null)
+            {
+                _commoditiesTextTimer?.Stop();
+                return;
+            }
+
+            if (_commoditiesCharIndex < _commoditiesText.Length)
+            {
+                _commoditiesLabel.Text += _commoditiesText[_commoditiesCharIndex];
+                _commoditiesCharIndex++;
+            }
+            else
+            {
+                _commoditiesTextTimer.Stop();
             }
         }
 
@@ -973,6 +1002,313 @@ namespace PierreChartierBacktester
             label.Region = new Region(path);
 
             return label;
+        }
+
+        private void AfficherCommodities()
+        {
+            try
+            {
+                // Utiliser directement Year.png qui fonctionne déjà
+                var commoditiesPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Year.png");
+                
+                if (!File.Exists(commoditiesPath))
+                {
+                    MessageBox.Show($"Year.png introuvable dans :\n{AppDomain.CurrentDomain.BaseDirectory}", 
+                        "Fichier manquant", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                // Masquer les contrôles de la page Market
+                foreach (Control ctrl in this.Controls.OfType<PictureBox>().ToList())
+                {
+                    ctrl.Visible = false;
+                }
+
+                // Crée un PictureBox pour afficher le fond
+                var commoditiesBox = new PictureBox
+                {
+                    Dock = DockStyle.Fill,
+                    SizeMode = PictureBoxSizeMode.StretchImage,
+                    BackColor = Color.Black
+                };
+                
+                // Charger l'image simplement
+                try
+                {
+                    commoditiesBox.Image = Image.FromFile(commoditiesPath);
+                }
+                catch (Exception imgEx)
+                {
+                    MessageBox.Show($"Erreur de chargement de l'image:\n{imgEx.Message}", "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+                
+                this.Controls.Add(commoditiesBox);
+                commoditiesBox.BringToFront();
+
+                // Créer un bouton "Back" en bas à gauche
+                _lblBackFromCommodities = new Label
+                {
+                    Text = "Back",
+                    AutoSize = false,
+                    Size = new Size(100, 40),
+                    Location = new Point(70, this.ClientSize.Height - 50),
+                    BackColor = Color.Transparent,
+                    ForeColor = Color.White,
+                    Font = new Font("minecraft", 14, FontStyle.Bold),
+                    TextAlign = ContentAlignment.MiddleCenter,
+                    Cursor = Cursors.Hand
+                };
+
+                _lblBackFromCommodities.MouseEnter += (s, e) =>
+                {
+                    _lblBackFromCommodities.ForeColor = Color.Gold;
+                    _lblBackFromCommodities.Font = new Font("minecraft", 16, FontStyle.Bold);
+                };
+
+                _lblBackFromCommodities.MouseLeave += (s, e) =>
+                {
+                    if (_lblBackFromCommodities != null)
+                    {
+                        _lblBackFromCommodities.ForeColor = Color.White;
+                        _lblBackFromCommodities.Font = new Font("minecraft", 14, FontStyle.Bold);
+                    }
+                };
+
+                _lblBackFromCommodities.Click += (s, e) =>
+                {
+                    // Retour à la page Market
+                    commoditiesBox.Visible = false;
+                    
+                    // Arrêter l'animation du texte
+                    _commoditiesTextTimer?.Stop();
+                    _commoditiesLabel = null;
+                    
+                    // Libérer l'image pour économiser la mémoire
+                    if (commoditiesBox.Image != null)
+                    {
+                        commoditiesBox.Image.Dispose();
+                        commoditiesBox.Image = null;
+                    }
+                    commoditiesBox.Dispose();
+                    
+                    _lblBackFromCommodities = null;
+                    if (_commoditiesPanel != null)
+                    {
+                        // Nettoyer tous les contrôles enfants
+                        foreach (Control ctrl in _commoditiesPanel.Controls)
+                        {
+                            ctrl.Dispose();
+                        }
+                        _commoditiesPanel.Controls.Clear();
+                        _commoditiesPanel.Dispose();
+                        _commoditiesPanel = null;
+                    }
+                    
+                    // Forcer le ramasse-miettes
+                    GC.Collect();
+                    GC.WaitForPendingFinalizers();
+                    
+                    AfficherMarket();
+                };
+
+                commoditiesBox.Controls.Add(_lblBackFromCommodities);
+                _lblBackFromCommodities.BringToFront();
+
+                // Créer le label pour le texte animé à la même position que les autres pages
+                _commoditiesLabel = new Label
+                {
+                    Text = "",
+                    AutoSize = true,
+                    Location = new Point(150, this.ClientSize.Height - 165),
+                    BackColor = Color.Transparent,
+                    ForeColor = Color.White,
+                    Font = new Font("minecraft", 18, FontStyle.Bold, GraphicsUnit.Point)
+                };
+                
+                commoditiesBox.Controls.Add(_commoditiesLabel);
+                _commoditiesLabel.BringToFront();
+
+                // Démarrer l'animation du texte
+                _commoditiesCharIndex = 0;
+                _commoditiesTextTimer = new Timer { Interval = 50 };
+                _commoditiesTextTimer.Tick += CommoditiesText_Tick;
+                _commoditiesTextTimer.Start();
+
+                // Créer un panel avec défilement pour afficher les données
+                _commoditiesPanel = new FlowLayoutPanel
+                {
+                    Location = new Point(140, 260),
+                    Size = new Size(700, 205),
+                    BackColor = Color.FromArgb(45, 45, 45),
+                    AutoScroll = true,
+                    FlowDirection = FlowDirection.TopDown,
+                    WrapContents = false,
+                    Padding = new Padding(10)
+                };
+
+                commoditiesBox.Controls.Add(_commoditiesPanel);
+                _commoditiesPanel.BringToFront();
+
+                // Charger les données depuis Commo_Categories.xlsx
+                ChargerCommoditiesData();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Erreur lors du chargement de la page Commodities :\n{ex.Message}", 
+                    "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void ChargerCommoditiesData()
+        {
+            try
+            {
+                // Essayer d'abord dans bin\Debug\DataBase
+                var dbPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "DataBase", "Commo_Categories.xlsx");
+                
+                // Si pas trouvé, chercher dans le dossier parent (projet)
+                if (!File.Exists(dbPath))
+                {
+                    var projectPath = Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory).Parent.Parent.FullName;
+                    dbPath = Path.Combine(projectPath, "DataBase", "Commo_Categories.xlsx");
+                }
+                
+                if (!File.Exists(dbPath))
+                {
+                    MessageBox.Show($"Fichier Commo_Categories.xlsx introuvable\nCherché dans: {dbPath}", "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+
+                // Essayer de charger avec OleDb (Access 64-bit driver)
+                try
+                {
+                    // Essayer d'abord ACE.OLEDB.16.0 (Office 2016+), puis ACE.OLEDB.12.0 (Office 2010+)
+                    string[] providers = { "Microsoft.ACE.OLEDB.16.0", "Microsoft.ACE.OLEDB.12.0" };
+                    bool success = false;
+
+                    foreach (string provider in providers)
+                    {
+                        try
+                        {
+                            string connectionString = $"Provider={provider};Data Source={dbPath};Extended Properties=\"Excel 12.0 Xml;HDR=YES;IMEX=1\"";
+                            
+                            using (OleDbConnection conn = new OleDbConnection(connectionString))
+                            {
+                                conn.Open();
+                                
+                                // Obtenir le nom réel de la première feuille
+                                DataTable schemaTable = conn.GetOleDbSchemaTable(OleDbSchemaGuid.Tables, null);
+                                string sheetName = schemaTable.Rows[0]["TABLE_NAME"].ToString();
+                                
+                                string query = $"SELECT [Category], [Name] FROM [{sheetName}]";
+                                
+                                using (OleDbCommand cmd = new OleDbCommand(query, conn))
+                                using (OleDbDataReader reader = cmd.ExecuteReader())
+                                {
+                                    int itemCount = 0;
+                                    int maxItems = 100; // Limiter à 100 items pour éviter les problèmes de mémoire
+                                    
+                                    while (reader.Read() && itemCount < maxItems)
+                                    {
+                                        string category = reader["Category"]?.ToString() ?? "";
+                                        string name = reader["Name"]?.ToString() ?? "";
+
+                                        if (!string.IsNullOrWhiteSpace(category) || !string.IsNullOrWhiteSpace(name))
+                                        {
+                                            AjouterCommodityItem(category, name);
+                                            itemCount++;
+                                        }
+                                    }
+                                }
+                            }
+                            success = true;
+                            break; // Si succès, sortir de la boucle
+                        }
+                        catch (Exception providerEx)
+                        {
+                            // Si ce provider ne fonctionne pas, essayer le suivant
+                            if (provider == providers[providers.Length - 1])
+                            {
+                                // Dernier provider, relancer l'exception
+                                throw new Exception($"Aucun provider disponible. Dernier essai avec {provider}: {providerEx.Message}");
+                            }
+                        }
+                    }
+                    
+                    if (!success)
+                    {
+                        throw new Exception("Impossible de se connecter avec les providers disponibles.");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Erreur de connexion à la base de données:\n{ex.Message}\n\nUtilisation des données de test.", 
+                        "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    
+                    // Données de test en cas d'erreur
+                    AjouterCommodityItem("Energy", "Crude Oil");
+                    AjouterCommodityItem("Energy", "Natural Gas");
+                    AjouterCommodityItem("Metals", "Gold");
+                    AjouterCommodityItem("Metals", "Silver");
+                    AjouterCommodityItem("Agriculture", "Wheat");
+                    AjouterCommodityItem("Agriculture", "Corn");
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Erreur lors du chargement des données :\n{ex.Message}", 
+                    "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void AjouterCommodityItem(string category, string name)
+        {
+            var itemPanel = new Panel
+            {
+                Width = _commoditiesPanel.ClientSize.Width - 30,
+                Height = 60,
+                BackColor = Color.FromArgb(50, 50, 50),
+                Margin = new Padding(5),
+                Cursor = Cursors.Hand
+            };
+
+            var lblCategory = new Label
+            {
+                Text = category,
+                Location = new Point(15, 10),
+                AutoSize = true,
+                ForeColor = Color.Gold,
+                Font = new Font("minecraft", 10, FontStyle.Bold)
+            };
+
+            var lblName = new Label
+            {
+                Text = name,
+                Location = new Point(15, 32),
+                AutoSize = true,
+                ForeColor = Color.White,
+                Font = new Font("minecraft", 9, FontStyle.Regular)
+            };
+
+            // Effet hover
+            itemPanel.MouseEnter += (s, e) =>
+            {
+                itemPanel.BackColor = Color.FromArgb(80, 80, 80);
+            };
+            itemPanel.MouseLeave += (s, e) =>
+            {
+                itemPanel.BackColor = Color.FromArgb(50, 50, 50);
+            };
+
+            itemPanel.Click += (s, e) =>
+            {
+                MessageBox.Show($"Sélectionné: {category} - {name}");
+            };
+
+            itemPanel.Controls.Add(lblCategory);
+            itemPanel.Controls.Add(lblName);
+            _commoditiesPanel.Controls.Add(itemPanel);
         }
     }
 }

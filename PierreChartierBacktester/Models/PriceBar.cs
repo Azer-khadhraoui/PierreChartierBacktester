@@ -7,7 +7,7 @@ namespace PierreChartierBacktester.Models
         public DateTime Date { get; set; }
         public decimal Close { get; set; }
 
-        public PriceBar(DateTime date, decimal close)
+        public PriceBar(DateTime date, decimal close) : this()
         {
             Date = date;
             Close = close;

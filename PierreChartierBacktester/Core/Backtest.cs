@@ -37,15 +37,15 @@ namespace PierreChartierBacktester.Core
             var risk = new Risk(EquityCurve);
 
             // On génère le rapport en utilisant les méthodes de chaque classe
-            return $"--- Rapport de Performance pour {_strategy.Name} ---\n\n" +
-                   $"Rendement Total: {performance.TotalReturn():P2}\n" +
-                   $"Rendement Annualisé: {performance.AnnualizedReturn():P2}\n" +
-                   $"Ratio de Sharpe: {performance.SharpeRatio():F2}\n" +
-                   $"Ratio de Sortino: {performance.SortinoRatio():F2}\n\n" +
+            return string.Format("--- Rapport de Performance pour {0} ---\n\n", _strategy.Name) +
+                   string.Format("Rendement Total: {0:P2}\n", performance.TotalReturn()) +
+                   string.Format("Rendement Annualisé: {0:P2}\n", performance.AnnualizedReturn()) +
+                   string.Format("Ratio de Sharpe: {0:F2}\n", performance.SharpeRatio()) +
+                   string.Format("Ratio de Sortino: {0:F2}\n\n", performance.SortinoRatio()) +
                    "--- Métriques de Risque ---\n" +
-                   $"Drawdown Maximal: {risk.MaxDrawdown():P2}\n" +
-                   $"Value at Risk (95%): {risk.ValueAtRisk(0.05):P2}\n" +
-                   $"Conditional VaR (95%): {risk.ConditionalValueAtRisk(0.05):P2}\n";
+                   string.Format("Drawdown Maximal: {0:P2}\n", risk.MaxDrawdown()) +
+                   string.Format("Value at Risk (95%): {0:P2}\n", risk.ValueAtRisk(0.05)) +
+                   string.Format("Conditional VaR (95%): {0:P2}\n", risk.ConditionalValueAtRisk(0.05));
         }
     }
 }

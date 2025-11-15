@@ -46,7 +46,7 @@ namespace PierreChartierBacktester.Core
                     var performance = new Performance(backtest.EquityCurve);
                     double sharpeRatio = performance.SharpeRatio();
 
-                    Console.WriteLine($"Test: Court={shortPeriod}, Long={longPeriod} -> Sharpe: {sharpeRatio:F2}");
+                    Console.WriteLine(string.Format("Test: Court={0}, Long={1} -> Sharpe: {2:F2}", shortPeriod, longPeriod, sharpeRatio));
 
                     // 4. Si c'est le meilleur score, on le garde
                     if (sharpeRatio > bestResult.BestScore)

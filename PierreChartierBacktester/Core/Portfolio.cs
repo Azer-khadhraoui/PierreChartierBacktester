@@ -8,9 +8,12 @@ namespace PierreChartierBacktester.Core
     {
         private decimal _cash;
         private readonly Dictionary<string, int> _positions;
-        public List<Order> OrderHistory { get; }
+        public List<Order> OrderHistory { get; private set; }
 
-        public decimal Cash => _cash;
+        public decimal Cash
+        {
+            get { return _cash; }
+        }
         public decimal TotalValue { get; private set; }
 
         public Portfolio(decimal initialCash)

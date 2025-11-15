@@ -24,7 +24,7 @@ namespace PierreChartierBacktester
             catch (Exception ex)
             {
                 Console.ForegroundColor = ConsoleColor.Red;
-                Console.WriteLine($"\nERREUR PENDANT LA SIMULATION: {ex.Message}");
+                Console.WriteLine(string.Format("\nERREUR PENDANT LA SIMULATION: {0}", ex.Message));
                 Console.WriteLine(ex.StackTrace);
                 Console.ResetColor();
             }
@@ -42,9 +42,9 @@ namespace PierreChartierBacktester
             // --- 1. GÉNÉRATION DES DONNÉES DE TEST ---
             Console.WriteLine("\n--- Étape 1: Génération de 252 jours de données de test ---");
             var simulatedData = GenerateTestData(252); // 1 an de données de trading
-            Console.WriteLine($"Données générées. {simulatedData.Count} barres de prix.");
-            Console.WriteLine($"Première barre: {simulatedData[0].Date:yyyy-MM-dd}, Prix: {simulatedData[0].Close:C}");
-            Console.WriteLine($"Dernière barre: {simulatedData[simulatedData.Count - 1].Date:yyyy-MM-dd}, Prix: {simulatedData[simulatedData.Count - 1]:C}");
+            Console.WriteLine(string.Format("Données générées. {0} barres de prix.", simulatedData.Count));
+            Console.WriteLine(string.Format("Première barre: {0:yyyy-MM-dd}, Prix: {1:C}", simulatedData[0].Date, simulatedData[0].Close));
+            Console.WriteLine(string.Format("Dernière barre: {0:yyyy-MM-dd}, Prix: {1:C}", simulatedData[simulatedData.Count - 1].Date, simulatedData[simulatedData.Count - 1].Close));
 
             // --- 2. TEST D'UN BACKTEST SIMPLE ---
             Console.WriteLine("\n--- Étape 2: Test d'un Backtest Simple (MA 10/20) ---");
@@ -60,8 +60,8 @@ namespace PierreChartierBacktester
             var optimizationResult = optimizer.OptimizeMACrossover(simulatedData, 10000);
             Console.WriteLine("Optimisation terminée.");
             Console.ForegroundColor = ConsoleColor.Green;
-            Console.WriteLine($"Meilleurs paramètres: Short={optimizationResult.BestParameters["ShortPeriod"]}, Long={optimizationResult.BestParameters["LongPeriod"]}");
-            Console.WriteLine($"Meilleur Sharpe Ratio: {optimizationResult.BestScore:F2}");
+            Console.WriteLine(string.Format("Meilleurs paramètres: Short={0}, Long={1}", optimizationResult.BestParameters["ShortPeriod"], optimizationResult.BestParameters["LongPeriod"]));
+            Console.WriteLine(string.Format("Meilleur Sharpe Ratio: {0:F2}", optimizationResult.BestScore));
             Console.ResetColor();
 
             // --- 4. TEST DU VALIDATEUR MONTE CARLO ---
@@ -76,8 +76,8 @@ namespace PierreChartierBacktester
             double percentile5 = mcResults[(int)(mcResults.Count * 0.05)];
 
             Console.WriteLine("Validation Monte Carlo terminée.");
-            Console.WriteLine($"Sharpe Ratio Moyen: {meanSharpe:F2}");
-            Console.WriteLine($"5ème Percentile (pire cas): {percentile5:F2}");
+            Console.WriteLine(string.Format("Sharpe Ratio Moyen: {0:F2}", meanSharpe));
+            Console.WriteLine(string.Format("5ème Percentile (pire cas): {0:F2}", percentile5));
         }
 
         /// <summary>

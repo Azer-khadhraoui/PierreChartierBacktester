@@ -71,6 +71,14 @@ namespace PierreChartierBacktester
         private int _commoditiesCharIndex = 0;
         private readonly string _commoditiesText = "Choose one commodity\n\nto trade.";
 
+        // --- Variables pour la page Indices ---
+        private Label _lblBackFromIndices;
+        private FlowLayoutPanel _indicesPanel;
+        private Timer _indicesTextTimer;
+        private Label _indicesLabel;
+        private int _indicesCharIndex = 0;
+        private readonly string _indicesText = "Choose wisely.\n\nYour future starts here.";
+
         public Form1()
         {
             InitializeComponent();
@@ -356,7 +364,7 @@ namespace PierreChartierBacktester
                 var welcomePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Welcome.png");
                 if (!File.Exists(welcomePath))
                 {
-                    MessageBox.Show($"Welcome.png introuvable dans :\n{AppDomain.CurrentDomain.BaseDirectory}", 
+                    MessageBox.Show(string.Format("Welcome.png introuvable dans :\n{0}", AppDomain.CurrentDomain.BaseDirectory), 
                         "Fichier manquant", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
@@ -419,7 +427,7 @@ namespace PierreChartierBacktester
                 _lblBackFromWelcome.Click += (s, e) =>
                 {
                     // Retour au menu
-                    _welcomeTextTimer?.Stop();
+                    if (_welcomeTextTimer != null) _welcomeTextTimer.Stop();
                     welcomeBox.Visible = false;
                     _welcomeLabel = null;
                     _lblBackFromWelcome = null;
@@ -470,7 +478,7 @@ namespace PierreChartierBacktester
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Erreur lors du chargement de Welcome.png :\n{ex.Message}", 
+                MessageBox.Show(string.Format("Erreur lors du chargement de Welcome.png :\n{0}", ex.Message), 
                     "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
@@ -479,7 +487,7 @@ namespace PierreChartierBacktester
         {
             if (_welcomeLabel == null)
             {
-                _welcomeTextTimer?.Stop();
+                if (_welcomeTextTimer != null) _welcomeTextTimer.Stop();
                 return;
             }
 
@@ -501,7 +509,7 @@ namespace PierreChartierBacktester
                 var strategyPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Strategy.png");
                 if (!File.Exists(strategyPath))
                 {
-                    MessageBox.Show($"Strategy.png introuvable dans :\n{AppDomain.CurrentDomain.BaseDirectory}", 
+                    MessageBox.Show(string.Format("Strategy.png introuvable dans :\n{0}", AppDomain.CurrentDomain.BaseDirectory), 
                         "Fichier manquant", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
@@ -569,7 +577,7 @@ namespace PierreChartierBacktester
                 _lblBackFromStrategy.Click += (s, e) =>
                 {
                     // Retour à la page Welcome
-                    _strategyTextTimer?.Stop();
+                    if (_strategyTextTimer != null) _strategyTextTimer.Stop();
                     strategyBox.Visible = false;
                     _strategyLabel = null;
                     _lblBackFromStrategy = null;
@@ -629,7 +637,7 @@ namespace PierreChartierBacktester
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Erreur lors du chargement de Strategy.png :\n{ex.Message}", 
+                MessageBox.Show(string.Format("Erreur lors du chargement de Strategy.png :\n{0}", ex.Message), 
                     "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
@@ -641,7 +649,7 @@ namespace PierreChartierBacktester
                 var marketPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Market.png");
                 if (!File.Exists(marketPath))
                 {
-                    MessageBox.Show($"Market.png introuvable dans :\n{AppDomain.CurrentDomain.BaseDirectory}", 
+                    MessageBox.Show(string.Format("Market.png introuvable dans :\n{0}", AppDomain.CurrentDomain.BaseDirectory), 
                         "Fichier manquant", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
@@ -709,7 +717,7 @@ namespace PierreChartierBacktester
                 _lblBackFromMarket.Click += (s, e) =>
                 {
                     // Retour à la page Strategy
-                    _marketTextTimer?.Stop();
+                    if (_marketTextTimer != null) _marketTextTimer.Stop();
                     marketBox.Visible = false;
                     _marketLabel = null;
                     _lblBackFromMarket = null;
@@ -766,7 +774,7 @@ namespace PierreChartierBacktester
 
                 // Clics - navigation vers les pages respectives
                 btnETF.Click += (s, e) => AfficherCommodities();
-                btnIndex.Click += (s, e) => MessageBox.Show("INDEX sélectionné!");
+                btnIndex.Click += (s, e) => AfficherIndices();
                 btnStocks.Click += (s, e) => MessageBox.Show("STOCKS sélectionné!");
 
                 marketBox.Controls.Add(btnETF);
@@ -784,7 +792,7 @@ namespace PierreChartierBacktester
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Erreur lors du chargement de Market.png :\n{ex.Message}", 
+                MessageBox.Show(string.Format("Erreur lors du chargement de Market.png :\n{0}", ex.Message), 
                     "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
@@ -793,7 +801,7 @@ namespace PierreChartierBacktester
         {
             if (_strategyLabel == null)
             {
-                _strategyTextTimer?.Stop();
+                if (_strategyTextTimer != null) _strategyTextTimer.Stop();
                 return;
             }
 
@@ -812,7 +820,7 @@ namespace PierreChartierBacktester
         {
             if (_marketLabel == null)
             {
-                _marketTextTimer?.Stop();
+                if (_marketTextTimer != null) _marketTextTimer.Stop();
                 return;
             }
 
@@ -831,7 +839,7 @@ namespace PierreChartierBacktester
         {
             if (_commoditiesLabel == null)
             {
-                _commoditiesTextTimer?.Stop();
+                if (_commoditiesTextTimer != null) _commoditiesTextTimer.Stop();
                 return;
             }
 
@@ -843,6 +851,25 @@ namespace PierreChartierBacktester
             else
             {
                 _commoditiesTextTimer.Stop();
+            }
+        }
+
+        private void IndicesTextTimer_Tick(object sender, EventArgs e)
+        {
+            if (_indicesLabel == null)
+            {
+                if (_indicesTextTimer != null) _indicesTextTimer.Stop();
+                return;
+            }
+
+            if (_indicesCharIndex < _indicesText.Length)
+            {
+                _indicesLabel.Text += _indicesText[_indicesCharIndex];
+                _indicesCharIndex++;
+            }
+            else
+            {
+                _indicesTextTimer.Stop();
             }
         }
 
@@ -955,7 +982,7 @@ namespace PierreChartierBacktester
             }
             catch (FileNotFoundException ex)
             {
-                MessageBox.Show($"Erreur de chargement d'image : {ex.FileName}\nAssurez-vous que toutes les images sont dans le dossier bin\\Debug.", "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(string.Format("Erreur de chargement d'image : {0}\nAssurez-vous que toutes les images sont dans le dossier bin\\Debug.", ex.FileName), "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -1013,7 +1040,7 @@ namespace PierreChartierBacktester
                 
                 if (!File.Exists(commoditiesPath))
                 {
-                    MessageBox.Show($"Year.png introuvable dans :\n{AppDomain.CurrentDomain.BaseDirectory}", 
+                    MessageBox.Show(string.Format("Year.png introuvable dans :\n{0}", AppDomain.CurrentDomain.BaseDirectory), 
                         "Fichier manquant", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
@@ -1039,7 +1066,7 @@ namespace PierreChartierBacktester
                 }
                 catch (Exception imgEx)
                 {
-                    MessageBox.Show($"Erreur de chargement de l'image:\n{imgEx.Message}", "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show(string.Format("Erreur de chargement de l'image:\n{0}", imgEx.Message), "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return;
                 }
                 
@@ -1081,7 +1108,7 @@ namespace PierreChartierBacktester
                     commoditiesBox.Visible = false;
                     
                     // Arrêter l'animation du texte
-                    _commoditiesTextTimer?.Stop();
+                    if (_commoditiesTextTimer != null) _commoditiesTextTimer.Stop();
                     _commoditiesLabel = null;
                     
                     // Libérer l'image pour économiser la mémoire
@@ -1155,9 +1182,250 @@ namespace PierreChartierBacktester
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Erreur lors du chargement de la page Commodities :\n{ex.Message}", 
+                MessageBox.Show(string.Format("Erreur lors du chargement de la page Commodities :\n{0}", ex.Message), 
                     "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        private void AfficherIndices()
+        {
+            try
+            {
+                // Utiliser Year.png comme background
+                var indicesPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Year.png");
+                
+                if (!File.Exists(indicesPath))
+                {
+                    MessageBox.Show(string.Format("Year.png introuvable dans :\n{0}", AppDomain.CurrentDomain.BaseDirectory), 
+                        "Fichier manquant", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                // Masquer les contrôles de la page Market
+                foreach (Control ctrl in this.Controls.OfType<PictureBox>().ToList())
+                {
+                    ctrl.Visible = false;
+                }
+
+                // Créer le PictureBox pour le fond
+                var indicesBox = new PictureBox
+                {
+                    Dock = DockStyle.Fill,
+                    SizeMode = PictureBoxSizeMode.StretchImage,
+                    BackColor = Color.Black
+                };
+                
+                try
+                {
+                    indicesBox.Image = Image.FromFile(indicesPath);
+                }
+                catch (Exception imgEx)
+                {
+                    MessageBox.Show(string.Format("Erreur de chargement de l'image:\n{0}", imgEx.Message), "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+                
+                this.Controls.Add(indicesBox);
+                indicesBox.BringToFront();
+
+                // Créer un bouton "Back"
+                _lblBackFromIndices = new Label
+                {
+                    Text = "Back",
+                    AutoSize = false,
+                    Size = new Size(100, 40),
+                    Location = new Point(70, this.ClientSize.Height - 50),
+                    BackColor = Color.Transparent,
+                    ForeColor = Color.White,
+                    Font = new Font("minecraft", 14, FontStyle.Bold),
+                    TextAlign = ContentAlignment.MiddleCenter,
+                    Cursor = Cursors.Hand
+                };
+
+                _lblBackFromIndices.MouseEnter += (s, e) =>
+                {
+                    _lblBackFromIndices.ForeColor = Color.Gold;
+                    _lblBackFromIndices.Font = new Font("minecraft", 16, FontStyle.Bold);
+                };
+
+                _lblBackFromIndices.MouseLeave += (s, e) =>
+                {
+                    if (_lblBackFromIndices != null)
+                    {
+                        _lblBackFromIndices.ForeColor = Color.White;
+                        _lblBackFromIndices.Font = new Font("minecraft", 14, FontStyle.Bold);
+                    }
+                };
+
+                _lblBackFromIndices.Click += (s, e) =>
+                {
+                    // Retour à la page Market
+                    indicesBox.Visible = false;
+                    
+                    if (indicesBox.Image != null)
+                    {
+                        indicesBox.Image.Dispose();
+                        indicesBox.Image = null;
+                    }
+                    indicesBox.Dispose();
+                    
+                    _lblBackFromIndices = null;
+                    
+                    if (_indicesTextTimer != null)
+                    {
+                        _indicesTextTimer.Stop();
+                        _indicesTextTimer.Dispose();
+                        _indicesTextTimer = null;
+                    }
+                    
+                    if (_indicesLabel != null)
+                    {
+                        _indicesLabel.Dispose();
+                        _indicesLabel = null;
+                    }
+                    
+                    if (_indicesPanel != null)
+                    {
+                        foreach (Control ctrl in _indicesPanel.Controls)
+                        {
+                            ctrl.Dispose();
+                        }
+                        _indicesPanel.Controls.Clear();
+                        _indicesPanel.Dispose();
+                        _indicesPanel = null;
+                    }
+                    
+                    GC.Collect();
+                    GC.WaitForPendingFinalizers();
+                    
+                    AfficherMarket();
+                };
+
+                indicesBox.Controls.Add(_lblBackFromIndices);
+                _lblBackFromIndices.BringToFront();
+
+                // Créer le label pour l'animation du texte
+                _indicesLabel = new Label
+                {
+                    Text = "",
+                    Location = new Point(150, this.ClientSize.Height - 165),
+                    AutoSize = true,
+                    BackColor = Color.Transparent,
+                    ForeColor = Color.White,
+                    Font = new Font("minecraft", 18, FontStyle.Bold)
+                };
+                indicesBox.Controls.Add(_indicesLabel);
+                _indicesLabel.BringToFront();
+
+                // Démarrer l'animation du texte
+                _indicesCharIndex = 0;
+                _indicesTextTimer = new Timer();
+                _indicesTextTimer.Interval = 50;
+                _indicesTextTimer.Tick += IndicesTextTimer_Tick;
+                _indicesTextTimer.Start();
+
+                // Charger la première ligne de Indices.xlsx
+                ChargerIndicesData(indicesBox);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(string.Format("Erreur lors du chargement de la page Indices :\n{0}", ex.Message), 
+                    "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void ChargerIndicesData(PictureBox parentBox)
+        {
+            try
+            {
+                // Créer le panel avec défilement pour afficher les indices
+                _indicesPanel = new FlowLayoutPanel
+                {
+                    Location = new Point(140, 260),
+                    Size = new Size(700, 205),
+                    BackColor = Color.FromArgb(45, 45, 45),
+                    AutoScroll = true,
+                    FlowDirection = FlowDirection.TopDown,
+                    WrapContents = false,
+                    Padding = new Padding(10)
+                };
+
+                parentBox.Controls.Add(_indicesPanel);
+                _indicesPanel.BringToFront();
+
+                // Utiliser les données de test directement
+                AjouterIndiceItem("S&P 500", "US Stock Market");
+                AjouterIndiceItem("NASDAQ", "Tech Stocks");
+                AjouterIndiceItem("DOW JONES", "Industrial Average");
+                AjouterIndiceItem("DAX", "German Stock Index");
+                AjouterIndiceItem("CAC 40", "French Stock Index");
+                AjouterIndiceItem("FTSE 100", "UK Stock Index");
+                AjouterIndiceItem("Nikkei 225", "Japanese Stock Index");
+                AjouterIndiceItem("MSCI World", "Global Developed Markets");
+                AjouterIndiceItem("MSCI Emerging Markets", "Emerging Markets");
+                AjouterIndiceItem("MSCI Europe", "European Markets");
+                AjouterIndiceItem("MSCI EAFE", "International Developed Markets");
+                AjouterIndiceItem("MSCI ACWI", "All Country World Index");
+                AjouterIndiceItem("STOXX Europe 600", "European Stock Index");
+                AjouterIndiceItem("CAC 40 Top 10 P/E", "French Top 10 Value");
+                AjouterIndiceItem("EURO STOXX 50", "Eurozone Blue Chips");
+                AjouterIndiceItem("Nasdaq 100", "Top 100 Tech Stocks");
+                AjouterIndiceItem("SBF 120", "French Stock Index");
+                AjouterIndiceItem("CAC40", "French Stock Market");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(string.Format("Erreur de chargement des indices :\n{0}", ex.Message), 
+                    "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void AjouterIndiceItem(string indiceName, string indiceInfo)
+        {
+            var itemPanel = new Panel
+            {
+                Width = _indicesPanel.ClientSize.Width - 30,
+                Height = 60,
+                BackColor = Color.FromArgb(50, 50, 50),
+                Margin = new Padding(5),
+                Cursor = Cursors.Hand
+            };
+
+            var lblName = new Label
+            {
+                Text = indiceName,
+                Location = new Point(15, 10),
+                AutoSize = true,
+                ForeColor = Color.Gold,
+                Font = new Font("minecraft", 10, FontStyle.Bold)
+            };
+
+            var lblInfo = new Label
+            {
+                Text = indiceInfo,
+                Location = new Point(15, 32),
+                AutoSize = true,
+                ForeColor = Color.White,
+                Font = new Font("minecraft", 9, FontStyle.Regular)
+            };
+
+            itemPanel.MouseEnter += (s, e) =>
+            {
+                itemPanel.BackColor = Color.FromArgb(80, 80, 80);
+            };
+            itemPanel.MouseLeave += (s, e) =>
+            {
+                itemPanel.BackColor = Color.FromArgb(50, 50, 50);
+            };
+
+            itemPanel.Click += (s, e) =>
+            {
+                MessageBox.Show(string.Format("Sélectionné: {0}", indiceName));
+            };
+
+            itemPanel.Controls.Add(lblName);
+            itemPanel.Controls.Add(lblInfo);
+            _indicesPanel.Controls.Add(itemPanel);
         }
 
         private void ChargerCommoditiesData()
@@ -1176,7 +1444,7 @@ namespace PierreChartierBacktester
                 
                 if (!File.Exists(dbPath))
                 {
-                    MessageBox.Show($"Fichier Commo_Categories.xlsx introuvable\nCherché dans: {dbPath}", "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show(string.Format("Fichier Commo_Categories.xlsx introuvable\nCherché dans: {0}", dbPath), "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return;
                 }
 
@@ -1191,7 +1459,7 @@ namespace PierreChartierBacktester
                     {
                         try
                         {
-                            string connectionString = $"Provider={provider};Data Source={dbPath};Extended Properties=\"Excel 12.0 Xml;HDR=YES;IMEX=1\"";
+                            string connectionString = string.Format("Provider={0};Data Source={1};Extended Properties=\"Excel 12.0 Xml;HDR=YES;IMEX=1\"", provider, dbPath);
                             
                             using (OleDbConnection conn = new OleDbConnection(connectionString))
                             {
@@ -1201,7 +1469,7 @@ namespace PierreChartierBacktester
                                 DataTable schemaTable = conn.GetOleDbSchemaTable(OleDbSchemaGuid.Tables, null);
                                 string sheetName = schemaTable.Rows[0]["TABLE_NAME"].ToString();
                                 
-                                string query = $"SELECT [Category], [Name] FROM [{sheetName}]";
+                                string query = string.Format("SELECT [Category], [Name] FROM [{0}]", sheetName);
                                 
                                 using (OleDbCommand cmd = new OleDbCommand(query, conn))
                                 using (OleDbDataReader reader = cmd.ExecuteReader())
@@ -1211,8 +1479,8 @@ namespace PierreChartierBacktester
                                     
                                     while (reader.Read() && itemCount < maxItems)
                                     {
-                                        string category = reader["Category"]?.ToString() ?? "";
-                                        string name = reader["Name"]?.ToString() ?? "";
+                                        string category = reader["Category"] != null ? reader["Category"].ToString() : "";
+                                        string name = reader["Name"] != null ? reader["Name"].ToString() : "";
 
                                         if (!string.IsNullOrWhiteSpace(category) || !string.IsNullOrWhiteSpace(name))
                                         {
@@ -1231,7 +1499,7 @@ namespace PierreChartierBacktester
                             if (provider == providers[providers.Length - 1])
                             {
                                 // Dernier provider, relancer l'exception
-                                throw new Exception($"Aucun provider disponible. Dernier essai avec {provider}: {providerEx.Message}");
+                                throw new Exception(string.Format("Aucun provider disponible. Dernier essai avec {0}: {1}", provider, providerEx.Message));
                             }
                         }
                     }
@@ -1243,7 +1511,7 @@ namespace PierreChartierBacktester
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show($"Erreur de connexion à la base de données:\n{ex.Message}\n\nUtilisation des données de test.", 
+                    MessageBox.Show(string.Format("Erreur de connexion à la base de données:\n{0}\n\nUtilisation des données de test.", ex.Message), 
                         "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     
                     // Données de test en cas d'erreur
@@ -1257,7 +1525,7 @@ namespace PierreChartierBacktester
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Erreur lors du chargement des données :\n{ex.Message}", 
+                MessageBox.Show(string.Format("Erreur lors du chargement des données :\n{0}", ex.Message), 
                     "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
@@ -1303,7 +1571,7 @@ namespace PierreChartierBacktester
 
             itemPanel.Click += (s, e) =>
             {
-                MessageBox.Show($"Sélectionné: {category} - {name}");
+                MessageBox.Show(string.Format("Sélectionné: {0} - {1}", category, name));
             };
 
             itemPanel.Controls.Add(lblCategory);

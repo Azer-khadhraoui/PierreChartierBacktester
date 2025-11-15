@@ -34,7 +34,7 @@ namespace PierreChartierBacktester.Core
             catch (Exception ex)
             {
                 // Gérer les erreurs de lecture de fichier
-                Console.WriteLine($"Erreur lors du chargement du fichier {filePath}: {ex.Message}");
+                Console.WriteLine(string.Format("Erreur lors du chargement du fichier {0}: {1}", filePath, ex.Message));
             }
             return priceBars.OrderBy(p => p.Date).ToList();
         }

@@ -11,8 +11,15 @@ namespace PierreChartierBacktester.Core
     {
         private readonly Random _random = new Random();
 
+        // Classe pour retourner le drift et la volatilité
+        private class DriftVolatilityResult
+        {
+            public double Drift { get; set; }
+            public double Volatility { get; set; }
+        }
+
         // Calcule la dérive (drift) et la volatilité à partir des données historiques
-        private (double drift, double volatility) CalculateDriftAndVolatility(List<PriceBar> historicalData)
+        private DriftVolatilityResult CalculateDriftAndVolatility(List<PriceBar> historicalData)
         {
             var logReturns = new List<double>();
             for (int i = 1; i < historicalData.Count; i++)
@@ -33,13 +40,15 @@ namespace PierreChartierBacktester.Core
             double drift = mean * 252;
             double volatility = Math.Sqrt(variance * 252);
 
-            return (drift, volatility);
+            return new DriftVolatilityResult { Drift = drift, Volatility = volatility };
         }
 
         // Génère un chemin de prix artificiel en utilisant le Mouvement Brownien Géométrique (MBG)
         public List<PriceBar> GenerateGBMPath(List<PriceBar> originalData)
         {
-            var (drift, volatility) = CalculateDriftAndVolatility(originalData);
+            var result = CalculateDriftAndVolatility(originalData);
+            double drift = result.Drift;
+            double volatility = result.Volatility;
             decimal lastPrice = originalData[originalData.Count - 1].Close;
             var newPath = new List<PriceBar>();
 
@@ -69,7 +78,7 @@ namespace PierreChartierBacktester.Core
             var sharpeRatios = new List<double>();
             decimal initialCash = 10000; // Doit être le même que pour l'optimisation
 
-            Console.WriteLine($"Début de la validation Monte Carlo avec {numberOfSimulations} simulations...");
+            Console.WriteLine(string.Format("Début de la validation Monte Carlo avec {0} simulations...", numberOfSimulations));
 
             for (int i = 0; i < numberOfSimulations; i++)
             {
@@ -89,7 +98,7 @@ namespace PierreChartierBacktester.Core
                 var performance = new Performance(backtest.EquityCurve);
                 sharpeRatios.Add(performance.SharpeRatio());
 
-                if (i % 100 == 0) Console.WriteLine($"Simulation {i + 1}/{numberOfSimulations} terminée.");
+                if (i % 100 == 0) Console.WriteLine(string.Format("Simulation {0}/{1} terminée.", i + 1, numberOfSimulations));
             }
 
             return sharpeRatios;

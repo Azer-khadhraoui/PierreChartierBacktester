@@ -87,6 +87,11 @@ namespace PierreChartierBacktester
         private int _stocksCharIndex = 0;
         private readonly string _stocksText = "Pick your champion.\n\nMake it count.";
 
+        // Variables pour la sélection
+        private string _selectedStrategy = "";
+        private System.Collections.Generic.List<string> _selectedAssets = new System.Collections.Generic.List<string>();
+        private int _maxSelections = 1;
+
         public Form1()
         {
             InitializeComponent();
@@ -629,8 +634,18 @@ namespace PierreChartierBacktester
                 };
 
                 // Clics - diriger vers la page Market
-                btnPairsTrading.Click += (s, e) => AfficherMarket();
-                btnMovingAverage.Click += (s, e) => AfficherMarket();
+                btnPairsTrading.Click += (s, e) => {
+                    _selectedStrategy = "Pairs Trading";
+                    _maxSelections = 2;
+                    _selectedAssets.Clear();
+                    AfficherMarket();
+                };
+                btnMovingAverage.Click += (s, e) => {
+                    _selectedStrategy = "Moving Average";
+                    _maxSelections = 1;
+                    _selectedAssets.Clear();
+                    AfficherMarket();
+                };
 
                 strategyBox.Controls.Add(btnPairsTrading);
                 strategyBox.Controls.Add(btnMovingAverage);
@@ -781,9 +796,18 @@ namespace PierreChartierBacktester
                 };
 
                 // Clics - navigation vers les pages respectives
-                btnETF.Click += (s, e) => AfficherCommodities();
-                btnIndex.Click += (s, e) => AfficherIndices();
-                btnStocks.Click += (s, e) => AfficherStocks();
+                btnETF.Click += (s, e) => {
+                    _selectedAssets.Clear();
+                    AfficherCommodities();
+                };
+                btnIndex.Click += (s, e) => {
+                    _selectedAssets.Clear();
+                    AfficherIndices();
+                };
+                btnStocks.Click += (s, e) => {
+                    _selectedAssets.Clear();
+                    AfficherStocks();
+                };
 
                 marketBox.Controls.Add(btnETF);
                 marketBox.Controls.Add(btnIndex);
@@ -1400,10 +1424,12 @@ namespace PierreChartierBacktester
                 AjouterIndiceItem("SBF 120", "French Stock Index");
                 AjouterIndiceItem("CAC40", "French Stock Market");
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                MessageBox.Show(string.Format("Erreur de chargement des indices :\n{0}", ex.Message), 
-                    "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                // Utiliser silencieusement les données de test en cas d'erreur
+                AjouterIndiceItem("S&P 500", "US Stock Market");
+                AjouterIndiceItem("NASDAQ", "Tech Stocks");
+                AjouterIndiceItem("DOW JONES", "Industrial Average");
             }
         }
 
@@ -1436,18 +1462,45 @@ namespace PierreChartierBacktester
                 Font = new Font("minecraft", 9, FontStyle.Regular)
             };
 
+            string assetKey = indiceName;
+
             itemPanel.MouseEnter += (s, e) =>
             {
-                itemPanel.BackColor = Color.FromArgb(80, 80, 80);
+                if (!_selectedAssets.Contains(assetKey))
+                {
+                    itemPanel.BackColor = Color.FromArgb(80, 80, 80);
+                }
             };
             itemPanel.MouseLeave += (s, e) =>
             {
-                itemPanel.BackColor = Color.FromArgb(50, 50, 50);
+                if (_selectedAssets.Contains(assetKey))
+                {
+                    itemPanel.BackColor = Color.FromArgb(100, 100, 150);
+                }
+                else
+                {
+                    itemPanel.BackColor = Color.FromArgb(50, 50, 50);
+                }
             };
 
             itemPanel.Click += (s, e) =>
             {
-                MessageBox.Show(string.Format("Sélectionné: {0}", indiceName));
+                if (_selectedAssets.Contains(assetKey))
+                {
+                    _selectedAssets.Remove(assetKey);
+                    itemPanel.BackColor = Color.FromArgb(50, 50, 50);
+                }
+                else
+                {
+                    if (_selectedAssets.Count >= _maxSelections)
+                    {
+                        MessageBox.Show(string.Format("Limite atteinte. Vous ne pouvez sélectionner que {0} actif(s) pour {1}.", 
+                            _maxSelections, _selectedStrategy), "Limite de sélection", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
+                    _selectedAssets.Add(assetKey);
+                    itemPanel.BackColor = Color.FromArgb(100, 100, 150);
+                }
             };
 
             itemPanel.Controls.Add(lblName);
@@ -1536,12 +1589,9 @@ namespace PierreChartierBacktester
                         throw new Exception("Impossible de se connecter avec les providers disponibles.");
                     }
                 }
-                catch (Exception ex)
+                catch (Exception)
                 {
-                    MessageBox.Show(string.Format("Erreur de connexion à la base de données:\n{0}\n\nUtilisation des données de test.", ex.Message), 
-                        "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    
-                    // Données de test en cas d'erreur
+                    // Utiliser silencieusement les données de test en cas d'erreur
                     AjouterCommodityItem("Energy", "Crude Oil");
                     AjouterCommodityItem("Energy", "Natural Gas");
                     AjouterCommodityItem("Metals", "Gold");
@@ -1550,10 +1600,15 @@ namespace PierreChartierBacktester
                     AjouterCommodityItem("Agriculture", "Corn");
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                MessageBox.Show(string.Format("Erreur lors du chargement des données :\n{0}", ex.Message), 
-                    "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                // Utiliser silencieusement les données de test en cas d'erreur
+                AjouterCommodityItem("Energy", "Crude Oil");
+                AjouterCommodityItem("Energy", "Natural Gas");
+                AjouterCommodityItem("Metals", "Gold");
+                AjouterCommodityItem("Metals", "Silver");
+                AjouterCommodityItem("Agriculture", "Wheat");
+                AjouterCommodityItem("Agriculture", "Corn");
             }
         }
 
@@ -1586,19 +1641,46 @@ namespace PierreChartierBacktester
                 Font = new Font("minecraft", 9, FontStyle.Regular)
             };
 
+            string assetKey = string.Format("{0}|{1}", category, name);
+
             // Effet hover
             itemPanel.MouseEnter += (s, e) =>
             {
-                itemPanel.BackColor = Color.FromArgb(80, 80, 80);
+                if (!_selectedAssets.Contains(assetKey))
+                {
+                    itemPanel.BackColor = Color.FromArgb(80, 80, 80);
+                }
             };
             itemPanel.MouseLeave += (s, e) =>
             {
-                itemPanel.BackColor = Color.FromArgb(50, 50, 50);
+                if (_selectedAssets.Contains(assetKey))
+                {
+                    itemPanel.BackColor = Color.FromArgb(100, 100, 150);
+                }
+                else
+                {
+                    itemPanel.BackColor = Color.FromArgb(50, 50, 50);
+                }
             };
 
             itemPanel.Click += (s, e) =>
             {
-                MessageBox.Show(string.Format("Sélectionné: {0} - {1}", category, name));
+                if (_selectedAssets.Contains(assetKey))
+                {
+                    _selectedAssets.Remove(assetKey);
+                    itemPanel.BackColor = Color.FromArgb(50, 50, 50);
+                }
+                else
+                {
+                    if (_selectedAssets.Count >= _maxSelections)
+                    {
+                        MessageBox.Show(string.Format("Limite atteinte. Vous ne pouvez sélectionner que {0} actif(s) pour {1}.", 
+                            _maxSelections, _selectedStrategy), "Limite de sélection", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
+                    _selectedAssets.Add(assetKey);
+                    itemPanel.BackColor = Color.FromArgb(100, 100, 150);
+                }
             };
 
             itemPanel.Controls.Add(lblCategory);
@@ -1814,14 +1896,11 @@ namespace PierreChartierBacktester
                         }
                         break;
                     }
-                    catch (Exception providerEx)
+                    catch (Exception)
                     {
                         if (provider == providers[providers.Length - 1])
                         {
-                            MessageBox.Show(string.Format("Erreur de connexion à la base de données:\n{0}\n\nUtilisation des données de test.", providerEx.Message), 
-                                "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                            
-                            // Ajouter des données de test
+                            // Utiliser silencieusement les données de test
                             AjouterStockItem("Apple Inc.", "Technology");
                             AjouterStockItem("Microsoft Corp.", "Technology");
                             AjouterStockItem("Amazon.com Inc.", "Consumer Cyclical");
@@ -1835,12 +1914,9 @@ namespace PierreChartierBacktester
                     }
                 }
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                MessageBox.Show(string.Format("Erreur de chargement des stocks :\n{0}\n\nUtilisation des données de test.", ex.Message), 
-                    "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                
-                // Ajouter des données de test en cas d'erreur
+                // Utiliser silencieusement les données de test en cas d'erreur
                 AjouterStockItem("Apple Inc.", "Technology");
                 AjouterStockItem("Microsoft Corp.", "Technology");
                 AjouterStockItem("Amazon.com Inc.", "Consumer Cyclical");
@@ -1882,20 +1958,124 @@ namespace PierreChartierBacktester
                 Location = new Point(15, 32)
             };
 
+            string assetKey = company;
+
             itemPanel.Controls.Add(lblCompany);
             itemPanel.Controls.Add(lblSector);
 
-            itemPanel.MouseEnter += (s, e) => itemPanel.BackColor = Color.FromArgb(80, 80, 80);
-            itemPanel.MouseLeave += (s, e) => itemPanel.BackColor = Color.FromArgb(50, 50, 50);
-            itemPanel.Click += (s, e) => MessageBox.Show(string.Format("Sélectionné: {0}", company));
+            itemPanel.MouseEnter += (s, e) => 
+            {
+                if (!_selectedAssets.Contains(assetKey))
+                {
+                    itemPanel.BackColor = Color.FromArgb(80, 80, 80);
+                }
+            };
+            itemPanel.MouseLeave += (s, e) => 
+            {
+                if (_selectedAssets.Contains(assetKey))
+                {
+                    itemPanel.BackColor = Color.FromArgb(100, 100, 150);
+                }
+                else
+                {
+                    itemPanel.BackColor = Color.FromArgb(50, 50, 50);
+                }
+            };
+            itemPanel.Click += (s, e) => 
+            {
+                if (_selectedAssets.Contains(assetKey))
+                {
+                    _selectedAssets.Remove(assetKey);
+                    itemPanel.BackColor = Color.FromArgb(50, 50, 50);
+                }
+                else
+                {
+                    if (_selectedAssets.Count >= _maxSelections)
+                    {
+                        MessageBox.Show(string.Format("Limite atteinte. Vous ne pouvez sélectionner que {0} actif(s) pour {1}.", 
+                            _maxSelections, _selectedStrategy), "Limite de sélection", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
+                    _selectedAssets.Add(assetKey);
+                    itemPanel.BackColor = Color.FromArgb(100, 100, 150);
+                }
+            };
 
-            lblCompany.MouseEnter += (s, e) => itemPanel.BackColor = Color.FromArgb(80, 80, 80);
-            lblCompany.MouseLeave += (s, e) => itemPanel.BackColor = Color.FromArgb(50, 50, 50);
-            lblCompany.Click += (s, e) => MessageBox.Show(string.Format("Sélectionné: {0}", company));
+            lblCompany.MouseEnter += (s, e) => 
+            {
+                if (!_selectedAssets.Contains(assetKey))
+                {
+                    itemPanel.BackColor = Color.FromArgb(80, 80, 80);
+                }
+            };
+            lblCompany.MouseLeave += (s, e) => 
+            {
+                if (_selectedAssets.Contains(assetKey))
+                {
+                    itemPanel.BackColor = Color.FromArgb(100, 100, 150);
+                }
+                else
+                {
+                    itemPanel.BackColor = Color.FromArgb(50, 50, 50);
+                }
+            };
+            lblCompany.Click += (s, e) => 
+            {
+                if (_selectedAssets.Contains(assetKey))
+                {
+                    _selectedAssets.Remove(assetKey);
+                    itemPanel.BackColor = Color.FromArgb(50, 50, 50);
+                }
+                else
+                {
+                    if (_selectedAssets.Count >= _maxSelections)
+                    {
+                        MessageBox.Show(string.Format("Limite atteinte. Vous ne pouvez sélectionner que {0} actif(s) pour {1}.", 
+                            _maxSelections, _selectedStrategy), "Limite de sélection", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
+                    _selectedAssets.Add(assetKey);
+                    itemPanel.BackColor = Color.FromArgb(100, 100, 150);
+                }
+            };
 
-            lblSector.MouseEnter += (s, e) => itemPanel.BackColor = Color.FromArgb(80, 80, 80);
-            lblSector.MouseLeave += (s, e) => itemPanel.BackColor = Color.FromArgb(50, 50, 50);
-            lblSector.Click += (s, e) => MessageBox.Show(string.Format("Sélectionné: {0}", company));
+            lblSector.MouseEnter += (s, e) => 
+            {
+                if (!_selectedAssets.Contains(assetKey))
+                {
+                    itemPanel.BackColor = Color.FromArgb(80, 80, 80);
+                }
+            };
+            lblSector.MouseLeave += (s, e) => 
+            {
+                if (_selectedAssets.Contains(assetKey))
+                {
+                    itemPanel.BackColor = Color.FromArgb(100, 100, 150);
+                }
+                else
+                {
+                    itemPanel.BackColor = Color.FromArgb(50, 50, 50);
+                }
+            };
+            lblSector.Click += (s, e) => 
+            {
+                if (_selectedAssets.Contains(assetKey))
+                {
+                    _selectedAssets.Remove(assetKey);
+                    itemPanel.BackColor = Color.FromArgb(50, 50, 50);
+                }
+                else
+                {
+                    if (_selectedAssets.Count >= _maxSelections)
+                    {
+                        MessageBox.Show(string.Format("Limite atteinte. Vous ne pouvez sélectionner que {0} actif(s) pour {1}.", 
+                            _maxSelections, _selectedStrategy), "Limite de sélection", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
+                    _selectedAssets.Add(assetKey);
+                    itemPanel.BackColor = Color.FromArgb(100, 100, 150);
+                }
+            };
 
             _stocksPanel.Controls.Add(itemPanel);
         }

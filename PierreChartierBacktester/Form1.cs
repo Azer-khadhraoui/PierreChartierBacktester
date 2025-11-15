@@ -79,6 +79,14 @@ namespace PierreChartierBacktester
         private int _indicesCharIndex = 0;
         private readonly string _indicesText = "Choose wisely.\n\nYour future starts here.";
 
+        // --- Variables pour la page Stocks ---
+        private Label _lblBackFromStocks;
+        private FlowLayoutPanel _stocksPanel;
+        private Timer _stocksTextTimer;
+        private Label _stocksLabel;
+        private int _stocksCharIndex = 0;
+        private readonly string _stocksText = "Pick your champion.\n\nMake it count.";
+
         public Form1()
         {
             InitializeComponent();
@@ -775,7 +783,7 @@ namespace PierreChartierBacktester
                 // Clics - navigation vers les pages respectives
                 btnETF.Click += (s, e) => AfficherCommodities();
                 btnIndex.Click += (s, e) => AfficherIndices();
-                btnStocks.Click += (s, e) => MessageBox.Show("STOCKS sélectionné!");
+                btnStocks.Click += (s, e) => AfficherStocks();
 
                 marketBox.Controls.Add(btnETF);
                 marketBox.Controls.Add(btnIndex);
@@ -870,6 +878,25 @@ namespace PierreChartierBacktester
             else
             {
                 _indicesTextTimer.Stop();
+            }
+        }
+
+        private void StocksTextTimer_Tick(object sender, EventArgs e)
+        {
+            if (_stocksLabel == null)
+            {
+                if (_stocksTextTimer != null) _stocksTextTimer.Stop();
+                return;
+            }
+
+            if (_stocksCharIndex < _stocksText.Length)
+            {
+                _stocksLabel.Text += _stocksText[_stocksCharIndex];
+                _stocksCharIndex++;
+            }
+            else
+            {
+                _stocksTextTimer.Stop();
             }
         }
 
@@ -1577,6 +1604,300 @@ namespace PierreChartierBacktester
             itemPanel.Controls.Add(lblCategory);
             itemPanel.Controls.Add(lblName);
             _commoditiesPanel.Controls.Add(itemPanel);
+        }
+
+        private void AfficherStocks()
+        {
+            try
+            {
+                // Cacher les autres éléments
+                if (pictureBoxBackground != null) pictureBoxBackground.Visible = false;
+                if (pictureBoxPierre != null) pictureBoxPierre.Visible = false;
+                if (_marketTextTimer != null) _marketTextTimer.Stop();
+
+                // Charger l'image Year.png comme fond
+                PictureBox stocksBox = new PictureBox
+                {
+                    Dock = DockStyle.Fill,
+                    SizeMode = PictureBoxSizeMode.StretchImage
+                };
+
+                string imagePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Year.png");
+                if (!File.Exists(imagePath))
+                {
+                    imagePath = Path.Combine(Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory).Parent.FullName, "Year.png");
+                }
+
+                if (!File.Exists(imagePath))
+                {
+                    MessageBox.Show(string.Format("Year.png introuvable dans :\n{0}", AppDomain.CurrentDomain.BaseDirectory), 
+                        "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+
+                try
+                {
+                    stocksBox.Image = Image.FromFile(imagePath);
+                }
+                catch (Exception imgEx)
+                {
+                    MessageBox.Show(string.Format("Erreur de chargement de l'image:\n{0}", imgEx.Message), "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+
+                this.Controls.Add(stocksBox);
+                stocksBox.BringToFront();
+
+                // Créer le label pour le texte animé
+                _stocksLabel = new Label
+                {
+                    Text = "",
+                    Font = new Font("minecraft", 18, FontStyle.Bold),
+                    ForeColor = Color.White,
+                    BackColor = Color.Transparent,
+                    AutoSize = true,
+                    Location = new Point(150, this.ClientSize.Height - 165)
+                };
+                stocksBox.Controls.Add(_stocksLabel);
+                _stocksLabel.BringToFront();
+
+                // Bouton Back
+                _lblBackFromStocks = new Label
+                {
+                    Text = "Back",
+                    AutoSize = false,
+                    Size = new Size(100, 40),
+                    Location = new Point(70, this.ClientSize.Height - 50),
+                    BackColor = Color.Transparent,
+                    ForeColor = Color.White,
+                    Font = new Font("minecraft", 14, FontStyle.Bold),
+                    TextAlign = ContentAlignment.MiddleCenter,
+                    Cursor = Cursors.Hand
+                };
+
+                _lblBackFromStocks.MouseEnter += (s, e) =>
+                {
+                    _lblBackFromStocks.ForeColor = Color.Gold;
+                    _lblBackFromStocks.Font = new Font("minecraft", 16, FontStyle.Bold);
+                };
+
+                _lblBackFromStocks.MouseLeave += (s, e) =>
+                {
+                    if (_lblBackFromStocks != null)
+                    {
+                        _lblBackFromStocks.ForeColor = Color.White;
+                        _lblBackFromStocks.Font = new Font("minecraft", 14, FontStyle.Bold);
+                    }
+                };
+
+                _lblBackFromStocks.Click += (s, e) =>
+                {
+                    if (_stocksTextTimer != null) _stocksTextTimer.Stop();
+                    if (_stocksPanel != null)
+                    {
+                        foreach (Control ctrl in _stocksPanel.Controls)
+                        {
+                            ctrl.Dispose();
+                        }
+                        _stocksPanel.Dispose();
+                        _stocksPanel = null;
+                    }
+                    stocksBox.Visible = false;
+                    _stocksLabel = null;
+                    _lblBackFromStocks = null;
+                    AfficherMarket();
+                };
+
+                stocksBox.Controls.Add(_lblBackFromStocks);
+                _lblBackFromStocks.BringToFront();
+
+                // Charger les données des stocks
+                ChargerStocksData(stocksBox);
+
+                // Démarrer l'animation du texte
+                _stocksCharIndex = 0;
+                _stocksTextTimer = new Timer { Interval = 50 };
+                _stocksTextTimer.Tick += StocksTextTimer_Tick;
+                _stocksTextTimer.Start();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(string.Format("ERREUR DÉTAILLÉE:\n\nMessage: {0}\n\nStackTrace: {1}\n\nSource: {2}", 
+                    ex.Message, 
+                    ex.StackTrace != null ? ex.StackTrace.Substring(0, Math.Min(200, ex.StackTrace.Length)) : "N/A",
+                    ex.Source), 
+                    "Erreur Stocks", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void ChargerStocksData(PictureBox parentBox)
+        {
+            try
+            {
+                // Créer le panel avec défilement pour afficher les stocks
+                _stocksPanel = new FlowLayoutPanel
+                {
+                    Location = new Point(140, 260),
+                    Size = new Size(700, 205),
+                    BackColor = Color.FromArgb(45, 45, 45),
+                    AutoScroll = true,
+                    FlowDirection = FlowDirection.TopDown,
+                    WrapContents = false,
+                    Padding = new Padding(10)
+                };
+
+                parentBox.Controls.Add(_stocksPanel);
+                _stocksPanel.BringToFront();
+
+                var dbPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "DataBase", "Stocks_Sectors.xlsx");
+                
+                if (!File.Exists(dbPath))
+                {
+                    var projectPath = Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory).Parent.Parent.FullName;
+                    dbPath = Path.Combine(projectPath, "DataBase", "Stocks_Sectors.xlsx");
+                }
+                
+                if (!File.Exists(dbPath))
+                {
+                    MessageBox.Show(string.Format("Stocks_Sectors.xlsx introuvable\nCherché dans: {0}", dbPath), "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    
+                    // Ajouter des données de test
+                    AjouterStockItem("Apple Inc.", "Technology");
+                    AjouterStockItem("Microsoft Corp.", "Technology");
+                    AjouterStockItem("Amazon.com Inc.", "Consumer Cyclical");
+                    AjouterStockItem("Tesla Inc.", "Automotive");
+                    AjouterStockItem("JPMorgan Chase", "Financial Services");
+                    return;
+                }
+
+                string[] providers = { "Microsoft.ACE.OLEDB.16.0", "Microsoft.ACE.OLEDB.12.0" };
+                
+                foreach (string provider in providers)
+                {
+                    try
+                    {
+                        string connectionString = string.Format("Provider={0};Data Source={1};Extended Properties=\"Excel 12.0 Xml;HDR=YES;IMEX=1\"", provider, dbPath);
+                        
+                        using (OleDbConnection conn = new OleDbConnection(connectionString))
+                        {
+                            conn.Open();
+                            
+                            DataTable schemaTable = conn.GetOleDbSchemaTable(OleDbSchemaGuid.Tables, null);
+                            string sheetName = schemaTable.Rows[0]["TABLE_NAME"].ToString();
+                            
+                            string query = string.Format("SELECT [Company], [Sector] FROM [{0}]", sheetName);
+                            
+                            using (OleDbCommand cmd = new OleDbCommand(query, conn))
+                            using (OleDbDataReader reader = cmd.ExecuteReader())
+                            {
+                                int itemCount = 0;
+                                int maxItems = 100;
+                                
+                                while (reader.Read() && itemCount < maxItems)
+                                {
+                                    string company = "";
+                                    string sector = "";
+                                    
+                                    if (reader["Company"] != null && reader["Company"] != DBNull.Value)
+                                        company = reader["Company"].ToString();
+                                    
+                                    if (reader["Sector"] != null && reader["Sector"] != DBNull.Value)
+                                        sector = reader["Sector"].ToString();
+
+                                    if (!string.IsNullOrWhiteSpace(company))
+                                    {
+                                        AjouterStockItem(company, sector);
+                                        itemCount++;
+                                    }
+                                }
+                            }
+                        }
+                        break;
+                    }
+                    catch (Exception providerEx)
+                    {
+                        if (provider == providers[providers.Length - 1])
+                        {
+                            MessageBox.Show(string.Format("Erreur de connexion à la base de données:\n{0}\n\nUtilisation des données de test.", providerEx.Message), 
+                                "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                            
+                            // Ajouter des données de test
+                            AjouterStockItem("Apple Inc.", "Technology");
+                            AjouterStockItem("Microsoft Corp.", "Technology");
+                            AjouterStockItem("Amazon.com Inc.", "Consumer Cyclical");
+                            AjouterStockItem("Tesla Inc.", "Automotive");
+                            AjouterStockItem("JPMorgan Chase", "Financial Services");
+                            AjouterStockItem("Alphabet Inc.", "Technology");
+                            AjouterStockItem("Meta Platforms", "Technology");
+                            AjouterStockItem("Berkshire Hathaway", "Financial Services");
+                            return;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(string.Format("Erreur de chargement des stocks :\n{0}\n\nUtilisation des données de test.", ex.Message), 
+                    "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                
+                // Ajouter des données de test en cas d'erreur
+                AjouterStockItem("Apple Inc.", "Technology");
+                AjouterStockItem("Microsoft Corp.", "Technology");
+                AjouterStockItem("Amazon.com Inc.", "Consumer Cyclical");
+                AjouterStockItem("Tesla Inc.", "Automotive");
+                AjouterStockItem("JPMorgan Chase", "Financial Services");
+            }
+        }
+
+        private void AjouterStockItem(string company, string sector)
+        {
+            if (_stocksPanel == null) return;
+            
+            var itemPanel = new Panel
+            {
+                Width = _stocksPanel.ClientSize.Width - 30,
+                Height = 60,
+                BackColor = Color.FromArgb(50, 50, 50),
+                Margin = new Padding(5),
+                Cursor = Cursors.Hand
+            };
+
+            var lblCompany = new Label
+            {
+                Text = company,
+                Font = new Font("minecraft", 10, FontStyle.Bold),
+                ForeColor = Color.Gold,
+                BackColor = Color.Transparent,
+                AutoSize = true,
+                Location = new Point(15, 10)
+            };
+
+            var lblSector = new Label
+            {
+                Text = sector,
+                Font = new Font("minecraft", 9, FontStyle.Regular),
+                ForeColor = Color.White,
+                BackColor = Color.Transparent,
+                AutoSize = true,
+                Location = new Point(15, 32)
+            };
+
+            itemPanel.Controls.Add(lblCompany);
+            itemPanel.Controls.Add(lblSector);
+
+            itemPanel.MouseEnter += (s, e) => itemPanel.BackColor = Color.FromArgb(80, 80, 80);
+            itemPanel.MouseLeave += (s, e) => itemPanel.BackColor = Color.FromArgb(50, 50, 50);
+            itemPanel.Click += (s, e) => MessageBox.Show(string.Format("Sélectionné: {0}", company));
+
+            lblCompany.MouseEnter += (s, e) => itemPanel.BackColor = Color.FromArgb(80, 80, 80);
+            lblCompany.MouseLeave += (s, e) => itemPanel.BackColor = Color.FromArgb(50, 50, 50);
+            lblCompany.Click += (s, e) => MessageBox.Show(string.Format("Sélectionné: {0}", company));
+
+            lblSector.MouseEnter += (s, e) => itemPanel.BackColor = Color.FromArgb(80, 80, 80);
+            lblSector.MouseLeave += (s, e) => itemPanel.BackColor = Color.FromArgb(50, 50, 50);
+            lblSector.Click += (s, e) => MessageBox.Show(string.Format("Sélectionné: {0}", company));
+
+            _stocksPanel.Controls.Add(itemPanel);
         }
     }
 }

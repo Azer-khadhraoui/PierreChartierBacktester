@@ -399,11 +399,11 @@ namespace PierreChartierBacktester
                 welcomeBox.Controls.Add(_lblBackFromWelcome);
                 _lblBackFromWelcome.BringToFront();
 
-                // Créer une belle flèche stylisée avec Panel arrondi
+                // Créer une belle flèche stylisée avec Panel arrondi (même style que les sélections)
                 var arrowPanel = new Panel
                 {
                     Size = new Size(100, 100),
-                    BackColor = Color.FromArgb(40, 40, 40),
+                    BackColor = Color.FromArgb(100, 100, 150),
                     Cursor = Cursors.Hand,
                     Location = new Point(this.ClientSize.Width - 130, this.ClientSize.Height - 130)
                 };
@@ -421,7 +421,7 @@ namespace PierreChartierBacktester
                 {
                     Text = "→",
                     Font = new Font("Segoe UI", 48f, FontStyle.Bold),
-                    ForeColor = Color.Gold,
+                    ForeColor = Color.White,
                     BackColor = Color.Transparent,
                     AutoSize = false,
                     Size = new Size(100, 100),
@@ -430,22 +430,18 @@ namespace PierreChartierBacktester
                 };
 
                 arrowPanel.MouseEnter += (s, e) => {
-                    arrowPanel.BackColor = Color.FromArgb(70, 70, 70);
-                    lblArrow.ForeColor = Color.Yellow;
+                    arrowPanel.BackColor = Color.FromArgb(120, 120, 170);
                 };
                 arrowPanel.MouseLeave += (s, e) => {
-                    arrowPanel.BackColor = Color.FromArgb(40, 40, 40);
-                    lblArrow.ForeColor = Color.Gold;
+                    arrowPanel.BackColor = Color.FromArgb(100, 100, 150);
                 };
                 arrowPanel.Click += (s, e) => AfficherStrategy();
 
                 lblArrow.MouseEnter += (s, e) => {
-                    arrowPanel.BackColor = Color.FromArgb(70, 70, 70);
-                    lblArrow.ForeColor = Color.Yellow;
+                    arrowPanel.BackColor = Color.FromArgb(120, 120, 170);
                 };
                 lblArrow.MouseLeave += (s, e) => {
-                    arrowPanel.BackColor = Color.FromArgb(40, 40, 40);
-                    lblArrow.ForeColor = Color.Gold;
+                    arrowPanel.BackColor = Color.FromArgb(100, 100, 150);
                 };
                 lblArrow.Click += (s, e) => AfficherStrategy();
 

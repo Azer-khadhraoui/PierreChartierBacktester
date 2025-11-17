@@ -18,12 +18,9 @@ namespace PierreChartierBacktester
     private Label _lblStart;
     private Label _lblAbout;
     private Label _lblQuit;
-    private Label _lblNext;
 
         // Images du menu
     private Image _imgMenuBackground;
-    private Image _imgNext;
-    private PictureBox _btnNext;
 
         // --- Éléments de l'interface ---
         private PictureBox pictureBoxBackground;
@@ -54,7 +51,6 @@ namespace PierreChartierBacktester
         private readonly string _strategyText = "Lay out your strategy.\n\nEvery second counts.";
         private Label _lblBackFromWelcome;
         private Label _lblBackFromStrategy;
-        private Label _btnNextArrow;
 
         // --- Variables pour l'animation Market ---
         private Timer _marketTextTimer;
@@ -92,6 +88,12 @@ namespace PierreChartierBacktester
         private System.Collections.Generic.List<string> _selectedAssets = new System.Collections.Generic.List<string>();
         private int _maxSelections = 1;
 
+        // Variables pour la page Period
+        private Timer _periodTextTimer;
+        private Label _periodLabel;
+        private int _periodCharIndex = 0;
+        private readonly string _periodText = "How far back\n\nshould we look?";
+
         public Form1()
         {
             InitializeComponent();
@@ -117,11 +119,9 @@ namespace PierreChartierBacktester
         {
             // Chargement des images (attendues dans le dossier d'exécution, p.ex. bin/Debug)
             _imgMenuBackground = ChargerImage("menubackground.png");
-            _imgNext = ChargerImage("nextbutton.png");
 
             // Essayer aussi les variantes de casse PascalCase (au cas où)
             if (_imgMenuBackground == null) _imgMenuBackground = ChargerImage("MenuBackground.png");
-            if (_imgNext == null) _imgNext = ChargerImage("NextButton.png");
 
             // On n'utilise plus d'images pour Start/About/Quit: seul le fond est requis
             bool hasBackground = _imgMenuBackground != null;
@@ -159,43 +159,15 @@ namespace PierreChartierBacktester
                 AttacherHoverFontZoom(_lblAbout, 26f, 30f, hoverColor);
                 AttacherHoverFontZoom(_lblQuit, 26f, 30f, hoverColor);
 
-                // Bouton NEXT stylisé avec effet brillant
-                _lblNext = new Label
-                {
-                    Text = "→",
-                    AutoSize = false,
-                    Size = new Size(80, 80),
-                    BackColor = Color.FromArgb(30, 30, 30),
-                    ForeColor = Color.Gold,
-                    Font = new Font("Segoe UI", 36f, FontStyle.Bold, GraphicsUnit.Point),
-                    TextAlign = ContentAlignment.MiddleCenter,
-                    Cursor = Cursors.Hand,
-                    Parent = _menuBackground,
-                    BorderStyle = BorderStyle.None
-                };
-                
-                // Effet brillant au survol
-                _lblNext.MouseEnter += (s, e) => {
-                    _lblNext.BackColor = Color.FromArgb(50, 50, 50);
-                    _lblNext.ForeColor = Color.Yellow;
-                    _lblNext.Font = new Font("Segoe UI", 42f, FontStyle.Bold, GraphicsUnit.Point);
-                };
-                _lblNext.MouseLeave += (s, e) => {
-                    _lblNext.BackColor = Color.FromArgb(30, 30, 30);
-                    _lblNext.ForeColor = Color.Gold;
-                    _lblNext.Font = new Font("Segoe UI", 36f, FontStyle.Bold, GraphicsUnit.Point);
-                };
-                
-                _lblNext.Click += (s, e) => LancerApplication();
-                this.Controls.Add(_lblNext);
-
-               
+                // Ajouter les labels au PictureBox pour la transparence
+                _menuBackground.Controls.Add(_lblStart);
+                _menuBackground.Controls.Add(_lblAbout);
+                _menuBackground.Controls.Add(_lblQuit);
 
                 _menuBackground.SendToBack();
                 _lblStart.BringToFront();
                 _lblAbout.BringToFront();
                 _lblQuit.BringToFront();
-                if (_lblNext != null) _lblNext.BringToFront();
 
                 // Mise en page responsive (agrandit/réduit selon la taille de la fenêtre)
                 LayoutMenuButtons();
@@ -268,26 +240,6 @@ namespace PierreChartierBacktester
                 _lblQuit.Location = new Point(x, startY + (targetHeight + spacing) * 2);
                 _lblQuit.TextAlign = ContentAlignment.MiddleCenter;
             }
-
-            // Positionnement de la flèche Next en bas-droite si présente
-            if (_btnNext != null && _btnNext.Visible)
-            {
-                int nextSize = Math.Max(42, Math.Min((int)(w * 0.08), 96));
-                _btnNext.Size = new Size(nextSize, nextSize);
-                int margin = Math.Max(12, (int)(nextSize * 0.18));
-                _btnNext.Location = new Point(w - nextSize - margin, h - nextSize - margin);
-            }
-
-            // Positionnement du label NEXT (texte) si présent
-            if (_lblNext != null && _lblNext.Visible)
-            {
-                int nextW = Math.Max(90, Math.Min((int)(w * 0.18), 160));
-                int nextH = Math.Max(36, Math.Min((int)(nextW * 0.5), 70));
-                int margin = 16;
-                _lblNext.Size = new Size(nextW, nextH);
-                _lblNext.Location = new Point(w - nextW - margin, h - nextH - margin);
-                _lblNext.TextAlign = ContentAlignment.MiddleCenter;
-            }
         }
 
         
@@ -347,11 +299,9 @@ namespace PierreChartierBacktester
         private void CacherMenu()
         {
             if (_menuBackground != null) _menuBackground.Visible = false;
-            if (_btnNext != null) _btnNext.Visible = false;
             if (_lblStart != null) _lblStart.Visible = false;
             if (_lblAbout != null) _lblAbout.Visible = false;
             if (_lblQuit != null) _lblQuit.Visible = false;
-            if (_lblNext != null) _lblNext.Visible = false;
         }
 
         private void AfficherMenu()
@@ -360,7 +310,6 @@ namespace PierreChartierBacktester
             if (_lblStart != null) _lblStart.Visible = true;
             if (_lblAbout != null) _lblAbout.Visible = true;
             if (_lblQuit != null) _lblQuit.Visible = true;
-            if (_lblNext != null) _lblNext.Visible = true;
         }
 
         private void LancerApplication()
@@ -408,7 +357,7 @@ namespace PierreChartierBacktester
                 welcomeBox.Controls.Add(_welcomeLabel);
                 _welcomeLabel.BringToFront();
 
-                // Créer un bouton "Back" en bas à gauche
+                // Créer un bouton "BACK" stylisé avec coins arrondis
                 _lblBackFromWelcome = new Label
                 {
                     Text = "Back",
@@ -450,35 +399,59 @@ namespace PierreChartierBacktester
                 welcomeBox.Controls.Add(_lblBackFromWelcome);
                 _lblBackFromWelcome.BringToFront();
 
-                // Créer le bouton flèche pour aller à Strategy
-                _btnNextArrow = new Label
+                // Créer une belle flèche stylisée avec Panel arrondi
+                var arrowPanel = new Panel
+                {
+                    Size = new Size(100, 100),
+                    BackColor = Color.FromArgb(40, 40, 40),
+                    Cursor = Cursors.Hand,
+                    Location = new Point(this.ClientSize.Width - 130, this.ClientSize.Height - 130)
+                };
+
+                // Arrondir les coins de la flèche (34px)
+                System.Drawing.Drawing2D.GraphicsPath arrowPath = new System.Drawing.Drawing2D.GraphicsPath();
+                arrowPath.AddArc(0, 0, 34, 34, 180, 90);
+                arrowPath.AddArc(arrowPanel.Width - 34, 0, 34, 34, 270, 90);
+                arrowPath.AddArc(arrowPanel.Width - 34, arrowPanel.Height - 34, 34, 34, 0, 90);
+                arrowPath.AddArc(0, arrowPanel.Height - 34, 34, 34, 90, 90);
+                arrowPath.CloseFigure();
+                arrowPanel.Region = new Region(arrowPath);
+
+                var lblArrow = new Label
                 {
                     Text = "→",
-                    AutoSize = false,
-                    Size = new Size(80, 80),
-                    BackColor = Color.FromArgb(30, 30, 30),
+                    Font = new Font("Segoe UI", 48f, FontStyle.Bold),
                     ForeColor = Color.Gold,
-                    Font = new Font("Segoe UI", 36f, FontStyle.Bold, GraphicsUnit.Point),
+                    BackColor = Color.Transparent,
+                    AutoSize = false,
+                    Size = new Size(100, 100),
                     TextAlign = ContentAlignment.MiddleCenter,
-                    Cursor = Cursors.Hand,
-                    Location = new Point(this.ClientSize.Width - 100, this.ClientSize.Height - 100)
+                    Location = new Point(0, 0)
                 };
-                
-                // Effet brillant au survol
-                _btnNextArrow.MouseEnter += (s, e) => {
-                    _btnNextArrow.BackColor = Color.FromArgb(50, 50, 50);
-                    _btnNextArrow.ForeColor = Color.Yellow;
-                    _btnNextArrow.Font = new Font("minecraft", 42f, FontStyle.Bold, GraphicsUnit.Point);
+
+                arrowPanel.MouseEnter += (s, e) => {
+                    arrowPanel.BackColor = Color.FromArgb(70, 70, 70);
+                    lblArrow.ForeColor = Color.Yellow;
                 };
-                _btnNextArrow.MouseLeave += (s, e) => {
-                    _btnNextArrow.BackColor = Color.FromArgb(30, 30, 30);
-                    _btnNextArrow.ForeColor = Color.Gold;
-                    _btnNextArrow.Font = new Font("minecraft", 36f, FontStyle.Bold, GraphicsUnit.Point);
+                arrowPanel.MouseLeave += (s, e) => {
+                    arrowPanel.BackColor = Color.FromArgb(40, 40, 40);
+                    lblArrow.ForeColor = Color.Gold;
                 };
-                
-                _btnNextArrow.Click += (s, e) => AfficherStrategy();
-                welcomeBox.Controls.Add(_btnNextArrow);
-                _btnNextArrow.BringToFront();
+                arrowPanel.Click += (s, e) => AfficherStrategy();
+
+                lblArrow.MouseEnter += (s, e) => {
+                    arrowPanel.BackColor = Color.FromArgb(70, 70, 70);
+                    lblArrow.ForeColor = Color.Yellow;
+                };
+                lblArrow.MouseLeave += (s, e) => {
+                    arrowPanel.BackColor = Color.FromArgb(40, 40, 40);
+                    lblArrow.ForeColor = Color.Gold;
+                };
+                lblArrow.Click += (s, e) => AfficherStrategy();
+
+                arrowPanel.Controls.Add(lblArrow);
+                welcomeBox.Controls.Add(arrowPanel);
+                arrowPanel.BringToFront();
 
                 // Démarrer l'animation du texte caractère par caractère
                 _welcomeCharIndex = 0;
@@ -1500,6 +1473,19 @@ namespace PierreChartierBacktester
                     }
                     _selectedAssets.Add(assetKey);
                     itemPanel.BackColor = Color.FromArgb(100, 100, 150);
+                    
+                    // Si toutes les sélections sont faites, aller à la page Period
+                    if (_selectedAssets.Count >= _maxSelections)
+                    {
+                        System.Windows.Forms.Timer delayTimer = new System.Windows.Forms.Timer();
+                        delayTimer.Interval = 300;
+                        delayTimer.Tick += (ts, te) => {
+                            delayTimer.Stop();
+                            delayTimer.Dispose();
+                            AfficherPeriod();
+                        };
+                        delayTimer.Start();
+                    }
                 }
             };
 
@@ -1680,6 +1666,19 @@ namespace PierreChartierBacktester
                     }
                     _selectedAssets.Add(assetKey);
                     itemPanel.BackColor = Color.FromArgb(100, 100, 150);
+                    
+                    // Si toutes les sélections sont faites, aller à la page Period
+                    if (_selectedAssets.Count >= _maxSelections)
+                    {
+                        System.Windows.Forms.Timer delayTimer = new System.Windows.Forms.Timer();
+                        delayTimer.Interval = 300;
+                        delayTimer.Tick += (ts, te) => {
+                            delayTimer.Stop();
+                            delayTimer.Dispose();
+                            AfficherPeriod();
+                        };
+                        delayTimer.Start();
+                    }
                 }
             };
 
@@ -1998,6 +1997,19 @@ namespace PierreChartierBacktester
                     }
                     _selectedAssets.Add(assetKey);
                     itemPanel.BackColor = Color.FromArgb(100, 100, 150);
+                    
+                    // Si toutes les sélections sont faites, aller à la page Period
+                    if (_selectedAssets.Count >= _maxSelections)
+                    {
+                        System.Windows.Forms.Timer delayTimer = new System.Windows.Forms.Timer();
+                        delayTimer.Interval = 300;
+                        delayTimer.Tick += (ts, te) => {
+                            delayTimer.Stop();
+                            delayTimer.Dispose();
+                            AfficherPeriod();
+                        };
+                        delayTimer.Start();
+                    }
                 }
             };
 
@@ -2036,6 +2048,19 @@ namespace PierreChartierBacktester
                     }
                     _selectedAssets.Add(assetKey);
                     itemPanel.BackColor = Color.FromArgb(100, 100, 150);
+                    
+                    // Si toutes les sélections sont faites, aller à la page Period
+                    if (_selectedAssets.Count >= _maxSelections)
+                    {
+                        System.Windows.Forms.Timer delayTimer = new System.Windows.Forms.Timer();
+                        delayTimer.Interval = 300;
+                        delayTimer.Tick += (ts, te) => {
+                            delayTimer.Stop();
+                            delayTimer.Dispose();
+                            AfficherPeriod();
+                        };
+                        delayTimer.Start();
+                    }
                 }
             };
 
@@ -2074,10 +2099,198 @@ namespace PierreChartierBacktester
                     }
                     _selectedAssets.Add(assetKey);
                     itemPanel.BackColor = Color.FromArgb(100, 100, 150);
+                    
+                    // Si toutes les sélections sont faites, aller à la page Period
+                    if (_selectedAssets.Count >= _maxSelections)
+                    {
+                        System.Windows.Forms.Timer delayTimer = new System.Windows.Forms.Timer();
+                        delayTimer.Interval = 300;
+                        delayTimer.Tick += (ts, te) => {
+                            delayTimer.Stop();
+                            delayTimer.Dispose();
+                            AfficherPeriod();
+                        };
+                        delayTimer.Start();
+                    }
                 }
             };
 
             _stocksPanel.Controls.Add(itemPanel);
+        }
+
+        private void AfficherPeriod()
+        {
+            try
+            {
+                this.Controls.Clear();
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+
+                var yearPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Year.png");
+                
+                var periodBox = new PictureBox
+                {
+                    Dock = DockStyle.Fill,
+                    SizeMode = PictureBoxSizeMode.Zoom,
+                    BackColor = Color.Black
+                };
+
+                if (File.Exists(yearPath))
+                {
+                    periodBox.Image = Image.FromFile(yearPath);
+                }
+                
+                this.Controls.Add(periodBox);
+
+                // Bouton BACK - EXACTEMENT comme Market (position en bas à gauche)
+                _lblBackFromMarket = new Label
+                {
+                    Text = "Back",
+                    AutoSize = false,
+                    Size = new Size(100, 40),
+                    Location = new Point(70, this.ClientSize.Height - 50),
+                    BackColor = Color.Transparent,
+                    ForeColor = Color.White,
+                    Font = new Font("minecraft", 14, FontStyle.Bold),
+                    Cursor = Cursors.Hand
+                };
+
+                _lblBackFromMarket.MouseEnter += (s, e) =>
+                {
+                    if (_lblBackFromMarket != null)
+                    {
+                        _lblBackFromMarket.ForeColor = Color.Gold;
+                        _lblBackFromMarket.Font = new Font("minecraft", 16, FontStyle.Bold);
+                    }
+                };
+
+                _lblBackFromMarket.MouseLeave += (s, e) =>
+                {
+                    if (_lblBackFromMarket != null)
+                    {
+                        _lblBackFromMarket.ForeColor = Color.White;
+                        _lblBackFromMarket.Font = new Font("minecraft", 14, FontStyle.Bold);
+                    }
+                };
+
+                _lblBackFromMarket.Click += (s, e) =>
+                {
+                    if (_periodTextTimer != null)
+                    {
+                        _periodTextTimer.Stop();
+                        _periodTextTimer.Dispose();
+                        _periodTextTimer = null;
+                    }
+                    GC.Collect();
+                    GC.WaitForPendingFinalizers();
+                    AfficherMarket();
+                };
+
+                periodBox.Controls.Add(_lblBackFromMarket);
+                _lblBackFromMarket.BringToFront();
+
+                // Label d'animation
+                _periodLabel = new Label
+                {
+                    Text = "",
+                    Location = new Point(150, this.ClientSize.Height - 165),
+                    AutoSize = true,
+                    BackColor = Color.Transparent,
+                    ForeColor = Color.White,
+                    Font = new Font("minecraft", 18, FontStyle.Bold)
+                };
+                periodBox.Controls.Add(_periodLabel);
+                _periodLabel.BringToFront();
+
+                // Démarrer l'animation
+                _periodCharIndex = 0;
+                _periodTextTimer = new Timer();
+                _periodTextTimer.Interval = 50;
+                _periodTextTimer.Tick += PeriodTextTimer_Tick;
+                _periodTextTimer.Start();
+
+                // Créer les 3 boutons - EXACTEMENT comme Market
+                int buttonWidth = 750;
+                int buttonHeight = 60;
+                int leftMargin = 120;
+                int centerY = this.ClientSize.Height / 2;
+                int spacing = 20;
+                int cornerRadius = 34;
+
+                var btn3Y = CreateRoundedLabel("3 YEARS", buttonWidth, buttonHeight, 
+                    new Point(leftMargin, centerY - buttonHeight - spacing), cornerRadius);
+
+                var btn5Y = CreateRoundedLabel("5 YEARS", buttonWidth, buttonHeight, 
+                    new Point(leftMargin, centerY), cornerRadius);
+
+                var btn10Y = CreateRoundedLabel("10 YEARS", buttonWidth, buttonHeight, 
+                    new Point(leftMargin, centerY + buttonHeight + spacing), cornerRadius);
+
+                // Effets hover - fond blanc et texte noir (comme Market)
+                btn3Y.MouseEnter += (s, e) => {
+                    btn3Y.BackColor = Color.White;
+                    btn3Y.ForeColor = Color.Black;
+                };
+                btn3Y.MouseLeave += (s, e) => {
+                    btn3Y.BackColor = Color.Transparent;
+                    btn3Y.ForeColor = Color.White;
+                };
+
+                btn5Y.MouseEnter += (s, e) => {
+                    btn5Y.BackColor = Color.White;
+                    btn5Y.ForeColor = Color.Black;
+                };
+                btn5Y.MouseLeave += (s, e) => {
+                    btn5Y.BackColor = Color.Transparent;
+                    btn5Y.ForeColor = Color.White;
+                };
+
+                btn10Y.MouseEnter += (s, e) => {
+                    btn10Y.BackColor = Color.White;
+                    btn10Y.ForeColor = Color.Black;
+                };
+                btn10Y.MouseLeave += (s, e) => {
+                    btn10Y.BackColor = Color.Transparent;
+                    btn10Y.ForeColor = Color.White;
+                };
+
+                // Clics
+                btn3Y.Click += (s, e) => SelectionnerPeriode("3Y");
+                btn5Y.Click += (s, e) => SelectionnerPeriode("5Y");
+                btn10Y.Click += (s, e) => SelectionnerPeriode("10Y");
+
+                periodBox.Controls.Add(btn3Y);
+                periodBox.Controls.Add(btn5Y);
+                periodBox.Controls.Add(btn10Y);
+                btn3Y.BringToFront();
+                btn5Y.BringToFront();
+                btn10Y.BringToFront();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(string.Format("Erreur lors du chargement de la page Period :\n{0}", ex.Message),
+                    "Erreur", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void PeriodTextTimer_Tick(object sender, EventArgs e)
+        {
+            if (_periodCharIndex < _periodText.Length)
+            {
+                _periodLabel.Text += _periodText[_periodCharIndex];
+                _periodCharIndex++;
+            }
+            else
+            {
+                _periodTextTimer.Stop();
+            }
+        }
+
+        private void SelectionnerPeriode(string periode)
+        {
+            MessageBox.Show(string.Format("Période sélectionnée: {0}\nStratégie: {1}\nActifs: {2}",
+                periode, _selectedStrategy, string.Join(", ", _selectedAssets.ToArray())),
+                "Récapitulatif", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
     }
 }

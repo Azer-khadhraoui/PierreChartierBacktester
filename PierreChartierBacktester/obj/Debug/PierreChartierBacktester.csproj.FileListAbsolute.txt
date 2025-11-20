@@ -20,7 +20,6 @@ C:\Users\Azer Khadhraoui\Downloads\Projet Issam Yessine\Projet Issam Yessine\Pro
 C:\Users\Azer Khadhraoui\Downloads\Projet Issam Yessine\Projet Issam Yessine\Projet Issam Yessine\PierreChartierBacktester\PierreChartierBacktester\obj\Debug\PierreChartierBacktester.csproj.CoreCompileInputs.cache
 C:\Users\Azer Khadhraoui\Downloads\Projet Issam Yessine\Projet Issam Yessine\Projet Issam Yessine\PierreChartierBacktester\PierreChartierBacktester\obj\Debug\PierreChartierBacktester.exe
 C:\Users\Azer Khadhraoui\Downloads\Projet Issam Yessine\Projet Issam Yessine\Projet Issam Yessine\PierreChartierBacktester\PierreChartierBacktester\obj\Debug\PierreChartierBacktester.pdb
-C:\Users\Azer Khadhraoui\Desktop\Github Repos\PierreChartierBacktester\PierreChartierBacktester\obj\Debug\PierreChartierBacktester.csprojResolveAssemblyReference.cache
 C:\Users\Azer Khadhraoui\Desktop\Github Repos\PierreChartierBacktester\PierreChartierBacktester\obj\Debug\PierreChartierBacktester.Form1.resources
 C:\Users\Azer Khadhraoui\Desktop\Github Repos\PierreChartierBacktester\PierreChartierBacktester\obj\Debug\PierreChartierBacktester.Properties.Resources.resources
 C:\Users\Azer Khadhraoui\Desktop\Github Repos\PierreChartierBacktester\PierreChartierBacktester\obj\Debug\PierreChartierBacktester.csproj.GenerateResource.Cache
@@ -29,3 +28,6 @@ C:\Users\Azer Khadhraoui\Desktop\Github Repos\PierreChartierBacktester\PierreCha
 C:\Users\Azer Khadhraoui\Desktop\Github Repos\PierreChartierBacktester\PierreChartierBacktester\bin\Debug\PierreChartierBacktester.pdb
 C:\Users\Azer Khadhraoui\Desktop\Github Repos\PierreChartierBacktester\PierreChartierBacktester\obj\Debug\PierreChartierBacktester.exe
 C:\Users\Azer Khadhraoui\Desktop\Github Repos\PierreChartierBacktester\PierreChartierBacktester\obj\Debug\PierreChartierBacktester.pdb
+C:\Users\Azer Khadhraoui\Desktop\Github Repos\PierreChartierBacktester\PierreChartierBacktester\obj\Debug\PierreChartierBacktester.csproj.AssemblyReference.cache
+C:\Users\Azer Khadhraoui\Desktop\Github Repos\PierreChartierBacktester\PierreChartierBacktester\obj\Debug\PierreChartierBacktester.exe.config
+C:\Users\Azer Khadhraoui\Desktop\Github Repos\PierreChartierBacktester\PierreChartierBacktester\obj\Debug\PierreChartierBacktester.csproj.CoreCompileInputs.cache

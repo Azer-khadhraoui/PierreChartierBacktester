@@ -1848,43 +1848,73 @@ namespace PierreChartierBacktester
                 }
 
                 string[] providers = { "Microsoft.ACE.OLEDB.16.0", "Microsoft.ACE.OLEDB.12.0" };
-                
+
                 foreach (string provider in providers)
                 {
                     try
                     {
                         string connectionString = string.Format("Provider={0};Data Source={1};Extended Properties=\"Excel 12.0 Xml;HDR=YES;IMEX=1\"", provider, dbPath);
-                        
+
                         using (OleDbConnection conn = new OleDbConnection(connectionString))
                         {
                             conn.Open();
-                            
+
                             DataTable schemaTable = conn.GetOleDbSchemaTable(OleDbSchemaGuid.Tables, null);
                             string sheetName = schemaTable.Rows[0]["TABLE_NAME"].ToString();
-                            
-                            string query = string.Format("SELECT [Company], [Sector] FROM [{0}]", sheetName);
-                            
+
+                            string query = string.Format("SELECT [Sector], [Company] FROM [{0}]", sheetName);
+
                             using (OleDbCommand cmd = new OleDbCommand(query, conn))
                             using (OleDbDataReader reader = cmd.ExecuteReader())
                             {
-                                int itemCount = 0;
-                                int maxItems = 100;
-                                
-                                while (reader.Read() && itemCount < maxItems)
+                                System.Collections.Generic.Dictionary<string, System.Collections.Generic.List<string>> sectorToCompanies = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.List<string>>();
+
+                                while (reader.Read())
                                 {
                                     string company = "";
                                     string sector = "";
-                                    
+
                                     if (reader["Company"] != null && reader["Company"] != DBNull.Value)
                                         company = reader["Company"].ToString();
-                                    
+
                                     if (reader["Sector"] != null && reader["Sector"] != DBNull.Value)
                                         sector = reader["Sector"].ToString();
 
                                     if (!string.IsNullOrWhiteSpace(company))
                                     {
-                                        AjouterStockItem(company, sector);
-                                        itemCount++;
+                                        if (string.IsNullOrWhiteSpace(sector))
+                                        {
+                                            sector = "Other";
+                                        }
+
+                                        if (!sectorToCompanies.ContainsKey(sector))
+                                        {
+                                            sectorToCompanies[sector] = new System.Collections.Generic.List<string>();
+                                        }
+
+                                        sectorToCompanies[sector].Add(company);
+                                    }
+                                }
+
+                                if (sectorToCompanies.Count == 0)
+                                {
+                                    // Aucun enregistrement valide, utiliser des données de test
+                                    AjouterStockItem("Apple Inc.", "Technology");
+                                    AjouterStockItem("Microsoft Corp.", "Technology");
+                                    AjouterStockItem("Amazon.com Inc.", "Consumer Cyclical");
+                                    AjouterStockItem("Tesla Inc.", "Automotive");
+                                    AjouterStockItem("JPMorgan Chase", "Financial Services");
+                                }
+                                else
+                                {
+                                    foreach (System.Collections.Generic.KeyValuePair<string, System.Collections.Generic.List<string>> kvp in sectorToCompanies)
+                                    {
+                                        AjouterStockSectorHeader(kvp.Key);
+
+                                        foreach (string companyName in kvp.Value)
+                                        {
+                                            AjouterStockItem(companyName, kvp.Key);
+                                        }
                                     }
                                 }
                             }
@@ -1918,6 +1948,28 @@ namespace PierreChartierBacktester
                 AjouterStockItem("Tesla Inc.", "Automotive");
                 AjouterStockItem("JPMorgan Chase", "Financial Services");
             }
+        }
+
+        private void AjouterStockSectorHeader(string sector)
+        {
+            if (_stocksPanel == null) return;
+
+            Panel headerPanel = new Panel();
+            headerPanel.Width = _stocksPanel.ClientSize.Width - 20;
+            headerPanel.Height = 40;
+            headerPanel.BackColor = Color.Black;
+            headerPanel.Margin = new Padding(5, 15, 5, 5);
+
+            Label lblSectorHeader = new Label();
+            lblSectorHeader.Text = sector;
+            lblSectorHeader.Font = new Font("minecraft", 11, FontStyle.Bold);
+            lblSectorHeader.ForeColor = Color.Gold;
+            lblSectorHeader.BackColor = Color.Transparent;
+            lblSectorHeader.AutoSize = true;
+            lblSectorHeader.Location = new Point(10, 10);
+
+            headerPanel.Controls.Add(lblSectorHeader);
+            _stocksPanel.Controls.Add(headerPanel);
         }
 
         private void AjouterStockItem(string company, string sector)

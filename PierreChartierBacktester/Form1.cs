@@ -1532,22 +1532,58 @@ namespace PierreChartierBacktester
                                 string sheetName = schemaTable.Rows[0]["TABLE_NAME"].ToString();
                                 
                                 string query = string.Format("SELECT [Category], [Name] FROM [{0}]", sheetName);
-                                
+
                                 using (OleDbCommand cmd = new OleDbCommand(query, conn))
                                 using (OleDbDataReader reader = cmd.ExecuteReader())
                                 {
-                                    int itemCount = 0;
-                                    int maxItems = 100; // Limiter à 100 items pour éviter les problèmes de mémoire
-                                    
-                                    while (reader.Read() && itemCount < maxItems)
-                                    {
-                                        string category = reader["Category"] != null ? reader["Category"].ToString() : "";
-                                        string name = reader["Name"] != null ? reader["Name"].ToString() : "";
+                                    System.Collections.Generic.Dictionary<string, System.Collections.Generic.List<string>> categoryToNames = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.List<string>>();
 
-                                        if (!string.IsNullOrWhiteSpace(category) || !string.IsNullOrWhiteSpace(name))
+                                    while (reader.Read())
+                                    {
+                                        string category = "";
+                                        string name = "";
+
+                                        if (reader["Category"] != null && reader["Category"] != DBNull.Value)
+                                            category = reader["Category"].ToString();
+
+                                        if (reader["Name"] != null && reader["Name"] != DBNull.Value)
+                                            name = reader["Name"].ToString();
+
+                                        if (!string.IsNullOrWhiteSpace(name))
                                         {
-                                            AjouterCommodityItem(category, name);
-                                            itemCount++;
+                                            if (string.IsNullOrWhiteSpace(category))
+                                            {
+                                                category = "Other";
+                                            }
+
+                                            if (!categoryToNames.ContainsKey(category))
+                                            {
+                                                categoryToNames[category] = new System.Collections.Generic.List<string>();
+                                            }
+
+                                            categoryToNames[category].Add(name);
+                                        }
+                                    }
+
+                                    if (categoryToNames.Count == 0)
+                                    {
+                                        AjouterCommodityItem("Energy", "Crude Oil");
+                                        AjouterCommodityItem("Energy", "Natural Gas");
+                                        AjouterCommodityItem("Metals", "Gold");
+                                        AjouterCommodityItem("Metals", "Silver");
+                                        AjouterCommodityItem("Agriculture", "Wheat");
+                                        AjouterCommodityItem("Agriculture", "Corn");
+                                    }
+                                    else
+                                    {
+                                        foreach (System.Collections.Generic.KeyValuePair<string, System.Collections.Generic.List<string>> kvp in categoryToNames)
+                                        {
+                                            AjouterCommodityCategoryHeader(kvp.Key);
+
+                                            foreach (string commodityName in kvp.Value)
+                                            {
+                                                AjouterCommodityItem(kvp.Key, commodityName);
+                                            }
                                         }
                                     }
                                 }
@@ -1592,6 +1628,28 @@ namespace PierreChartierBacktester
                 AjouterCommodityItem("Agriculture", "Wheat");
                 AjouterCommodityItem("Agriculture", "Corn");
             }
+        }
+
+        private void AjouterCommodityCategoryHeader(string category)
+        {
+            if (_commoditiesPanel == null) return;
+
+            Panel headerPanel = new Panel();
+            headerPanel.Width = _commoditiesPanel.ClientSize.Width - 20;
+            headerPanel.Height = 40;
+            headerPanel.BackColor = Color.Black;
+            headerPanel.Margin = new Padding(5, 15, 5, 5);
+
+            Label lblCategoryHeader = new Label();
+            lblCategoryHeader.Text = category;
+            lblCategoryHeader.Font = new Font("minecraft", 11, FontStyle.Bold);
+            lblCategoryHeader.ForeColor = Color.Gold;
+            lblCategoryHeader.BackColor = Color.Transparent;
+            lblCategoryHeader.AutoSize = true;
+            lblCategoryHeader.Location = new Point(10, 10);
+
+            headerPanel.Controls.Add(lblCategoryHeader);
+            _commoditiesPanel.Controls.Add(headerPanel);
         }
 
         private void AjouterCommodityItem(string category, string name)

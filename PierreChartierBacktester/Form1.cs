@@ -83,6 +83,14 @@ namespace PierreChartierBacktester
         private int _stocksCharIndex = 0;
         private readonly string _stocksText = "Pick your champion.\n\nMake it count.";
 
+        // --- Variables pour la page About ---
+        private int _aboutSlideIndex;
+        private Label _aboutTextLabel;
+
+        // Sets pour regrouper (éviter duplication catégorie/secteur dans les items)
+        private System.Collections.Generic.HashSet<string> _commodityHeaders = new System.Collections.Generic.HashSet<string>();
+        private System.Collections.Generic.HashSet<string> _stockHeaders = new System.Collections.Generic.HashSet<string>();
+
         // Variables pour la sélection
         private string _selectedStrategy = "";
         private System.Collections.Generic.List<string> _selectedAssets = new System.Collections.Generic.List<string>();
@@ -142,7 +150,7 @@ namespace PierreChartierBacktester
 
                 // Clics labels
                 _lblStart.Click += (s, e) => LancerApplication();
-                _lblAbout.Click += (s, e) => MessageBox.Show("Pierre Chartier Backtester\nBuild demo menu.", "About", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                _lblAbout.Click += (s, e) => AfficherAbout();
                 _lblQuit.Click += (s, e) => this.Close();
 
                 // Ajout et parentage pour la transparence
@@ -183,7 +191,7 @@ namespace PierreChartierBacktester
                 var quit = new Button { Text = "Quit", Size = new Size(250, 40), Location = new Point((this.ClientSize.Width - 250) / 2, 540) };
 
                 start.Click += (s, e) => LancerApplication();
-                about.Click += (s, e) => MessageBox.Show("Pierre Chartier Backtester\nBuild demo menu.", "About", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                about.Click += (s, e) => AfficherAbout();
                 quit.Click += (s, e) => this.Close();
 
                 this.Controls.Add(start);
@@ -195,6 +203,165 @@ namespace PierreChartierBacktester
         private void Form_Resize_RepositionMenu(object sender, EventArgs e)
         {
             LayoutMenuButtons();
+        }
+
+private void AfficherAbout()
+{
+    try
+    {
+        this.Controls.Clear();
+        this.Refresh();
+
+        // === Charger l'image de fond ===
+        string bgPath = @"C:\Users\Azer Khadhraoui\Desktop\Github Repos\PierreChartierBacktester\PierreChartierBacktester\bin\Debug\MenuBackground.png";
+
+        PictureBox backgroundBox = new PictureBox
+        {
+            Dock = DockStyle.Fill,
+            SizeMode = PictureBoxSizeMode.StretchImage,
+            BackColor = Color.Black
+        };
+
+        if (File.Exists(bgPath))
+            backgroundBox.Image = Image.FromFile(bgPath);
+
+        this.Controls.Add(backgroundBox);
+        backgroundBox.SendToBack();
+
+
+        // === Bloc noir arrondi ===
+        Panel aboutPanel = new Panel
+        {
+            Size = new Size(700, 450),
+            BackColor = Color.FromArgb(30, 30, 30), // noir doux
+            Location = new Point(
+                (this.ClientSize.Width - 700) / 2,
+                (this.ClientSize.Height - 450) / 2
+            )
+        };
+
+        // Coins arrondis
+        int radius = 34;
+        GraphicsPath gp = new GraphicsPath();
+        gp.AddArc(0, 0, radius, radius, 180, 90);
+        gp.AddArc(aboutPanel.Width - radius, 0, radius, radius, 270, 90);
+        gp.AddArc(aboutPanel.Width - radius, aboutPanel.Height - radius, radius, radius, 0, 90);
+        gp.AddArc(0, aboutPanel.Height - radius, radius, radius, 90, 90);
+        gp.CloseFigure();
+        aboutPanel.Region = new Region(gp);
+
+        backgroundBox.Controls.Add(aboutPanel);
+        aboutPanel.BringToFront();
+
+
+        // === Texte ABOUT ===
+        _aboutTextLabel = new Label
+        {
+            AutoSize = false,
+            Size = new Size(aboutPanel.Width - 60, aboutPanel.Height - 120),
+            Location = new Point(30, 30),
+            ForeColor = Color.White,
+            BackColor = Color.Transparent,
+            Font = new Font("minecraft", 14, FontStyle.Regular),
+            TextAlign = ContentAlignment.TopLeft
+        };
+
+        aboutPanel.Controls.Add(_aboutTextLabel);
+
+
+        // === Bouton NEXT ===
+        Label lblNext = new Label
+        {
+            Text = ">",
+            AutoSize = false,
+            Size = new Size(60, 40),
+            Location = new Point(aboutPanel.Width - 80, aboutPanel.Height - 60),
+            BackColor = Color.FromArgb(100, 100, 150),
+            ForeColor = Color.White,
+            Font = new Font("Segoe UI", 22, FontStyle.Bold),
+            TextAlign = ContentAlignment.MiddleCenter,
+            Cursor = Cursors.Hand
+        };
+
+        lblNext.MouseEnter += (s, e) => lblNext.BackColor = Color.FromArgb(120, 120, 170);
+        lblNext.MouseLeave += (s, e) => lblNext.BackColor = Color.FromArgb(100, 100, 150);
+
+        aboutPanel.Controls.Add(lblNext);
+
+
+        // === Bouton BACK ===
+        Label lblBack = new Label
+        {
+            Text = "Back",
+            AutoSize = false,
+            Size = new Size(100, 40),
+            Location = new Point(30, aboutPanel.Height - 55),
+            BackColor = Color.Transparent,
+            ForeColor = Color.White,
+            Font = new Font("minecraft", 14, FontStyle.Bold),
+            TextAlign = ContentAlignment.MiddleLeft,
+            Cursor = Cursors.Hand
+        };
+
+        lblBack.MouseEnter += (s, e) => lblBack.ForeColor = Color.Gold;
+        lblBack.MouseLeave += (s, e) => lblBack.ForeColor = Color.White;
+
+        lblBack.Click += (s, e) =>
+        {
+            this.Controls.Clear();
+            CreerMenuPrincipal();
+        };
+
+        aboutPanel.Controls.Add(lblBack);
+
+
+        // === Chargement du contenu ===
+        _aboutSlideIndex = 0;
+        MettreAJourAboutSlide();
+
+        lblNext.Click += (s, e) =>
+        {
+            _aboutSlideIndex = (_aboutSlideIndex + 1) % 3;
+            MettreAJourAboutSlide();
+        };
+    }
+    catch (Exception ex)
+    {
+        MessageBox.Show(ex.Message, "Erreur About", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        CreerMenuPrincipal();
+    }
+}
+
+        private void MettreAJourAboutSlide()
+        {
+            if (_aboutTextLabel == null) return;
+
+            if (_aboutSlideIndex == 0)
+            {
+                _aboutTextLabel.Text =
+                    "About Stratlab X\n\n" +
+                    "🌃 L'Histoire\n" +
+                    "Paris, 2025. Les marchés sont volatils, et l'alpha se fait rare. " +
+                    "Vous incarnez Pierre Chartier (X2007), un trader vol & hybrides brillant mais obsédé par la perfection mathématique. " +
+                    "Perdu dans la skyline nocturne de la tour Basalte, Pierre n'a qu'un seul objectif : construire l'architecture de trading algorithmique ultime, " +
+                    "capable de résister à toutes les tempêtes financières.\n\n" +
+                    "Bienvenue dans Stratlab X. Ce n'est pas juste du code, c'est votre avantage concurrentiel.";
+            }
+            else if (_aboutSlideIndex == 1)
+            {
+                _aboutTextLabel.Text =
+                    "🎯 La Mission (Gameplay)\n\n" +
+                    "Stratlab X est un simulateur de backtesting événementiel haute performance développé en C#. " +
+                    "Votre but est de transformer des données brutes en profits nets en validant des hypothèses de marché rigoureuses.";
+            }
+            else
+            {
+                _aboutTextLabel.Text =
+                    "🛠️ Tech Specs (Sous le capot)\n\n" +
+                    "Stratlab X est un projet académique réalisé dans le cadre du Master 272 Ingénierie Économique et Financière. " +
+                    "Il démontre une maîtrise avancée de l'architecture logicielle moderne :\n" +
+                    "Langage : C# (.NET)";
+            }
         }
 
         private void LayoutMenuButtons()
@@ -1650,6 +1817,11 @@ namespace PierreChartierBacktester
 
             headerPanel.Controls.Add(lblCategoryHeader);
             _commoditiesPanel.Controls.Add(headerPanel);
+
+            if (!_commodityHeaders.Contains(category))
+            {
+                _commodityHeaders.Add(category);
+            }
         }
 
         private void AjouterCommodityItem(string category, string name)
@@ -1663,23 +1835,39 @@ namespace PierreChartierBacktester
                 Cursor = Cursors.Hand
             };
 
-            var lblCategory = new Label
+            // Si header déjà présent, on n'affiche que le nom; sinon on affiche catégorie + nom (cas fallback test)
+            Label lblName;
+            if (_commodityHeaders.Contains(category))
             {
-                Text = category,
-                Location = new Point(15, 10),
-                AutoSize = true,
-                ForeColor = Color.Gold,
-                Font = new Font("minecraft", 10, FontStyle.Bold)
-            };
-
-            var lblName = new Label
+                lblName = new Label
+                {
+                    Text = name,
+                    Location = new Point(15, 18),
+                    AutoSize = true,
+                    ForeColor = Color.White,
+                    Font = new Font("minecraft", 10, FontStyle.Regular)
+                };
+            }
+            else
             {
-                Text = name,
-                Location = new Point(15, 32),
-                AutoSize = true,
-                ForeColor = Color.White,
-                Font = new Font("minecraft", 9, FontStyle.Regular)
-            };
+                var lblCategory = new Label
+                {
+                    Text = category,
+                    Location = new Point(15, 10),
+                    AutoSize = true,
+                    ForeColor = Color.Gold,
+                    Font = new Font("minecraft", 10, FontStyle.Bold)
+                };
+                lblName = new Label
+                {
+                    Text = name,
+                    Location = new Point(15, 32),
+                    AutoSize = true,
+                    ForeColor = Color.White,
+                    Font = new Font("minecraft", 9, FontStyle.Regular)
+                };
+                itemPanel.Controls.Add(lblCategory);
+            }
 
             string assetKey = string.Format("{0}|{1}", category, name);
 
@@ -1736,7 +1924,6 @@ namespace PierreChartierBacktester
                 }
             };
 
-            itemPanel.Controls.Add(lblCategory);
             itemPanel.Controls.Add(lblName);
             _commoditiesPanel.Controls.Add(itemPanel);
         }
@@ -2028,6 +2215,11 @@ namespace PierreChartierBacktester
 
             headerPanel.Controls.Add(lblSectorHeader);
             _stocksPanel.Controls.Add(headerPanel);
+
+            if (!_stockHeaders.Contains(sector))
+            {
+                _stockHeaders.Add(sector);
+            }
         }
 
         private void AjouterStockItem(string company, string sector)
@@ -2050,23 +2242,27 @@ namespace PierreChartierBacktester
                 ForeColor = Color.Gold,
                 BackColor = Color.Transparent,
                 AutoSize = true,
-                Location = new Point(15, 10)
+                Location = _stockHeaders.Contains(sector) ? new Point(15, 18) : new Point(15, 10)
             };
 
-            var lblSector = new Label
+            Label lblSector = null;
+            if (!_stockHeaders.Contains(sector))
             {
-                Text = sector,
-                Font = new Font("minecraft", 9, FontStyle.Regular),
-                ForeColor = Color.White,
-                BackColor = Color.Transparent,
-                AutoSize = true,
-                Location = new Point(15, 32)
-            };
+                lblSector = new Label
+                {
+                    Text = sector,
+                    Font = new Font("minecraft", 9, FontStyle.Regular),
+                    ForeColor = Color.White,
+                    BackColor = Color.Transparent,
+                    AutoSize = true,
+                    Location = new Point(15, 32)
+                };
+            }
 
             string assetKey = company;
 
             itemPanel.Controls.Add(lblCompany);
-            itemPanel.Controls.Add(lblSector);
+            if (lblSector != null) itemPanel.Controls.Add(lblSector);
 
             itemPanel.MouseEnter += (s, e) => 
             {
@@ -2170,56 +2366,58 @@ namespace PierreChartierBacktester
                 }
             };
 
-            lblSector.MouseEnter += (s, e) => 
+            if (lblSector != null)
             {
-                if (!_selectedAssets.Contains(assetKey))
+                lblSector.MouseEnter += (s, e) => 
                 {
-                    itemPanel.BackColor = Color.FromArgb(80, 80, 80);
-                }
-            };
-            lblSector.MouseLeave += (s, e) => 
-            {
-                if (_selectedAssets.Contains(assetKey))
-                {
-                    itemPanel.BackColor = Color.FromArgb(100, 100, 150);
-                }
-                else
-                {
-                    itemPanel.BackColor = Color.FromArgb(50, 50, 50);
-                }
-            };
-            lblSector.Click += (s, e) => 
-            {
-                if (_selectedAssets.Contains(assetKey))
-                {
-                    _selectedAssets.Remove(assetKey);
-                    itemPanel.BackColor = Color.FromArgb(50, 50, 50);
-                }
-                else
-                {
-                    if (_selectedAssets.Count >= _maxSelections)
+                    if (!_selectedAssets.Contains(assetKey))
                     {
-                        MessageBox.Show(string.Format("Limite atteinte. Vous ne pouvez sélectionner que {0} actif(s) pour {1}.", 
-                            _maxSelections, _selectedStrategy), "Limite de sélection", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                        return;
+                        itemPanel.BackColor = Color.FromArgb(80, 80, 80);
                     }
-                    _selectedAssets.Add(assetKey);
-                    itemPanel.BackColor = Color.FromArgb(100, 100, 150);
-                    
-                    // Si toutes les sélections sont faites, aller à la page Period
-                    if (_selectedAssets.Count >= _maxSelections)
+                };
+                lblSector.MouseLeave += (s, e) => 
+                {
+                    if (_selectedAssets.Contains(assetKey))
                     {
-                        System.Windows.Forms.Timer delayTimer = new System.Windows.Forms.Timer();
-                        delayTimer.Interval = 300;
-                        delayTimer.Tick += (ts, te) => {
-                            delayTimer.Stop();
-                            delayTimer.Dispose();
-                            AfficherPeriod();
-                        };
-                        delayTimer.Start();
+                        itemPanel.BackColor = Color.FromArgb(100, 100, 150);
                     }
-                }
-            };
+                    else
+                    {
+                        itemPanel.BackColor = Color.FromArgb(50, 50, 50);
+                    }
+                };
+                lblSector.Click += (s, e) => 
+                {
+                    if (_selectedAssets.Contains(assetKey))
+                    {
+                        _selectedAssets.Remove(assetKey);
+                        itemPanel.BackColor = Color.FromArgb(50, 50, 50);
+                    }
+                    else
+                    {
+                        if (_selectedAssets.Count >= _maxSelections)
+                        {
+                            MessageBox.Show(string.Format("Limite atteinte. Vous ne pouvez sélectionner que {0} actif(s) pour {1}.", 
+                                _maxSelections, _selectedStrategy), "Limite de sélection", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                            return;
+                        }
+                        _selectedAssets.Add(assetKey);
+                        itemPanel.BackColor = Color.FromArgb(100, 100, 150);
+                        
+                        if (_selectedAssets.Count >= _maxSelections)
+                        {
+                            System.Windows.Forms.Timer delayTimer = new System.Windows.Forms.Timer();
+                            delayTimer.Interval = 300;
+                            delayTimer.Tick += (ts, te) => {
+                                delayTimer.Stop();
+                                delayTimer.Dispose();
+                                AfficherPeriod();
+                            };
+                            delayTimer.Start();
+                        }
+                    }
+                };
+            }
 
             _stocksPanel.Controls.Add(itemPanel);
         }
